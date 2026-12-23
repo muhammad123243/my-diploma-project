@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechNexus — учёт ТО и ремонта IT-оборудования</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--line:#e7eaf2;--line2:#f0f2f7;--txt:#0f172a;--txt2:#334155;--mut:#64748b;--mut2:#94a3b8;
+--pri:#4f46e5;--pri2:#7c3aed;--pri-s:#eef2ff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--r:14px;
+--sh:0 1px 2px rgba(15,23,42,.04),0 4px 16px -6px rgba(15,23,42,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;display:flex;overflow:hidden;-webkit-font-smoothing:antialiased}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+/* sidebar */
+.side{width:264px;flex:none;background:radial-gradient(120% 60% at 0% 0%,#1e1b4b 0%,#0b1020 55%) ,#0b1020;color:#aeb6cf;display:flex;flex-direction:column;padding:22px 16px 18px}
+.logo{display:flex;align-items:center;gap:12px;margin:0 8px 30px}
+.logo .m{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#a855f7 60%,#ec4899);display:grid;place-items:center;box-shadow:0 8px 24px -6px rgba(139,92,246,.7)}
+.logo .m svg{width:22px;height:22px;stroke:#fff;stroke-width:2}
+.logo b{display:block;color:#fff;font-size:19px;letter-spacing:.2px;font-weight:700}
+.logo small{font-size:11px;color:#7c86a6;letter-spacing:.3px}
+.nav h6{font-size:10.5px;letter-spacing:.12em;color:#4f5878;margin:20px 12px 8px;font-weight:700}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#a3acc6;margin-bottom:2px;font-size:14.5px;position:relative;transition:.15s;cursor:pointer}
+.nav a:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav a.on{background:linear-gradient(90deg,rgba(99,102,241,.28),rgba(99,102,241,.06));color:#fff}
+.nav a.on:before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(#818cf8,#c084fc)}
+.nav a .cnt{margin-left:auto;background:#ef4444;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px}
+.nav a .cnt.v{background:rgba(255,255,255,.1);color:#cbd2e6}
+.me{margin-top:auto;display:flex;gap:11px;align-items:center;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06);border-radius:12px;cursor:pointer}
+.av{width:38px;height:38px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:13px;background:linear-gradient(135deg,#6366f1,#a855f7)}
+.av.s{width:30px;height:30px;font-size:11px}
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:70px;flex:none;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:14px;position:relative;z-index:20}
+.gs{position:relative;width:460px}
+.gs .box{height:42px;border:1px solid var(--line);border-radius:11px;display:flex;align-items:center;padding:0 14px;gap:10px;background:#f7f8fc;color:var(--mut2);transition:.15s}
+.gs .box:focus-within{border-color:#a5b4fc;background:#fff;box-shadow:0 0 0 4px #eef2ff}
+.gs input{border:0;outline:0;background:none;flex:1;color:var(--txt);font-size:14px}
+.gs kbd{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mut);background:#fff;font-family:inherit}
+.dd{position:absolute;top:50px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 48px -12px rgba(15,23,42,.25);padding:8px;display:none;max-height:460px;overflow:auto}
+.dd.on{display:block}
+.dd h5{font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px 4px}
+.dd .it{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:9px;cursor:pointer}
+.dd .it:hover,.dd .it.act{background:var(--pri-s)}
+.dd .it .ic{width:34px;height:34px;border-radius:9px;background:#f1f5f9;display:grid;place-items:center;color:var(--pri)}
+.dd .it b{font-weight:600;display:block}.dd .it small{color:var(--mut);font-size:12.5px}
+.dd .empty{padding:22px;text-align:center;color:var(--mut)}
+mark{background:#fef08a;color:inherit;border-radius:3px;padding:0 1px}
+.today{margin-left:auto;color:var(--mut);font-size:13.5px}
+.ib{width:42px;height:42px;border-radius:11px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;position:relative;cursor:pointer;color:var(--txt2)}
+.ib .dot{position:absolute;top:7px;right:7px;min-width:17px;height:17px;border-radius:9px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px;border:2px solid #fff}
+.pop{position:absolute;top:60px;right:150px;width:380px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 48px -12px rgba(15,23,42,.25);padding:10px;display:none}
+.pop.on{display:block}
+.btn{height:42px;padding:0 18px;border-radius:11px;border:0;font-weight:600;display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn.p{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;box-shadow:0 6px 16px -6px rgba(79,70,229,.6)}
+.btn.p:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.g{background:#fff;color:var(--txt);border:1px solid var(--line)}
+.btn.g:hover{background:#f8fafc}
+.btn.ok{background:#16a34a;color:#fff}.btn.d{background:#fff;color:var(--bad);border:1px solid #fecaca}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:9px}
+.content{flex:1;overflow:auto;padding:28px 32px 40px}
+.ph{display:flex;align-items:flex-end;gap:12px;margin-bottom:22px}
+.ph h1{font-size:25px;font-weight:700;letter-spacing:-.3px}
+.ph p{color:var(--mut);margin-top:4px}
+.ph .acts{margin-left:auto;display:flex;gap:10px}
+.crumb{color:var(--mut);font-size:13px;margin-bottom:4px;cursor:pointer}.crumb:hover{color:var(--pri)}
+.grid{display:grid;gap:20px}.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.card h3{font-size:15.5px;font-weight:650;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card h3 .lk{margin-left:auto;font-weight:600;color:var(--pri);font-size:13px;cursor:pointer}
+.kpi{display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;cursor:pointer;transition:.15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(15,23,42,.18)}
+.kpi .row{display:flex;align-items:center;justify-content:space-between}
+.kpi .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:#fff}
+.kpi .ic svg{width:22px;height:22px}
+.kpi b{font-size:32px;line-height:1;font-weight:700;letter-spacing:-.5px}
+.kpi span{color:var(--mut);font-size:13.5px}
+.kpi .tr{font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px}
+.kpi:after{content:"";position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:var(--glow);opacity:.08}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;color:var(--mut2);font-weight:700;padding:11px 12px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;background:#fbfcfe}
+td{padding:12px;border-bottom:1px solid var(--line2);font-size:13.5px;white-space:nowrap;color:var(--txt2)}
+tr.cl{cursor:pointer;transition:.1s}tr.cl:hover td{background:#f8f9ff}
+.tw{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--sh)}
+.tw table tr:last-child td{border-bottom:0}
+.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;color:#475569}
+.id{font-weight:700;color:var(--pri)}
+.bd{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.bd:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-blue{background:#e0ecff;color:#1d4ed8}.b-cyan{background:#dff7fb;color:#0e7490}.b-amber{background:#fff4d6;color:#a16207}.b-violet{background:#f3e8ff;color:#7e22ce}.b-indigo{background:#e0e7ff;color:#4338ca}.b-green{background:#dcfce7;color:#15803d}.b-red{background:#fee2e2;color:#b91c1c}.b-gray{background:#f1f5f9;color:#475569}
+.pr{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.pr i{display:inline-flex;gap:2px}.pr i u{width:4px;height:12px;border-radius:2px;background:currentColor;opacity:.25}
+.pr i u.f{opacity:1}
+.hi{color:#dc2626}.md{color:#d97706}.lo{color:#16a34a}
+.mut{color:var(--mut)}
+.tabs{display:flex;gap:4px;margin-bottom:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;width:max-content;box-shadow:var(--sh)}
+.tabs span{padding:8px 15px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--mut);font-size:13.5px;transition:.15s}
+.tabs span:hover{color:var(--txt)}
+.tabs span.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
+.tabs span i{font-style:normal;opacity:.7;margin-left:6px;font-size:12px}
+.filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.inp,.sel{height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;outline:0;transition:.15s}
+.inp:focus,.sel:focus,textarea:focus{border-color:#a5b4fc;box-shadow:0 0 0 4px #eef2ff}
+.sel{padding-right:30px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;cursor:pointer}
+.srch{position:relative}.srch svg{position:absolute;left:12px;top:11px;color:var(--mut2)}.srch .inp{padding-left:38px;width:300px}
+.bar{height:8px;border-radius:5px;background:#eef1f6;overflow:hidden}.bar i{display:block;height:100%;border-radius:5px}
+.dev{display:flex;align-items:center;gap:11px}
+.dev .d{width:34px;height:34px;border-radius:10px;background:var(--pri-s);color:var(--pri);display:grid;place-items:center;flex:none}
+.dev .d svg{width:17px;height:17px}
+.dev small{display:block;color:var(--mut2);font-size:12px}
+.pg{display:flex;justify-content:space-between;align-items:center;padding:14px 4px 0;color:var(--mut)}
+.pg .ps{display:flex;gap:4px}.pg .ps span{min-width:32px;height:32px;border-radius:8px;display:grid;place-items:center;cursor:pointer;border:1px solid transparent;padding:0 6px}
+.pg .ps span:hover{border-color:var(--line);background:#fff}.pg .ps span.on{background:var(--pri);color:#fff}
+.empty{padding:50px;text-align:center;color:var(--mut)}
+/* stepper */
+.steps{display:flex;align-items:center}
+.st{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;color:var(--mut2);width:120px;text-align:center;font-weight:500}
+.st i{width:34px;height:34px;border-radius:50%;border:2px solid #dde2ec;display:grid;place-items:center;font-style:normal;font-weight:700;background:#fff}
+.st.ok i{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:#16a34a;color:#fff}
+.st.cur i{border-color:var(--pri);color:var(--pri);box-shadow:0 0 0 6px #e0e7ff}.st.cur{color:var(--txt);font-weight:700}
+.st.bad i{border-color:var(--bad);color:var(--bad);box-shadow:0 0 0 6px #fee2e2}
+.ln{flex:1;height:3px;border-radius:2px;background:#e6e9f0;margin-bottom:24px}.ln.ok{background:linear-gradient(90deg,#22c55e,#16a34a)}
+.kv{display:grid;grid-template-columns:140px 1fr;row-gap:12px;font-size:13.5px;align-items:center}.kv>span{color:var(--mut)}.kv b{font-weight:600}
+.tl{position:relative;padding-left:24px}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:#eceff5}
+.tl>div{position:relative;margin-bottom:16px}.tl>div:before{content:"";position:absolute;left:-23px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--pri)}
+.tl b{font-size:13.5px;display:block;font-weight:600}.tl small{color:var(--mut2);font-size:12px}
+.tl p{font-size:13px;color:var(--txt2);margin-top:4px;background:#f8fafc;border-radius:8px;padding:7px 10px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;outline:0;line-height:1.5}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:var(--sh)}
+.cal .h{padding:11px 12px;font-size:11.5px;font-weight:700;color:var(--mut2);background:#fbfcfe;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.05em}
+.cal .c{min-height:118px;border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:8px;font-size:12px;cursor:pointer;transition:.1s}
+.cal .c:hover{background:#fafbff}
+.cal .c:nth-child(7n){border-right:0}
+.cal .c.x{background:#fbfcfd;color:#c7cdd9}
+.cal .c.sel{background:#f5f3ff;box-shadow:inset 0 0 0 2px #c7d2fe}
+.cal .c>b{font-weight:600;display:inline-grid;place-items:center;min-width:24px;height:24px;margin-bottom:5px;border-radius:50%}
+.cal .c.t>b{background:var(--pri);color:#fff}
+.ev{display:block;padding:3px 7px;border-radius:6px;margin-bottom:4px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid;font-weight:500}
+.e-to{background:#eef2ff;border-color:#4f46e5;color:#3730a3}.e-done{background:#e9f9ef;border-color:#16a34a;color:#166534;text-decoration:line-through;text-decoration-color:rgba(22,101,52,.35)}.e-cart{background:#fff5e1;border-color:#d97706;color:#92400e}.e-crit{background:#fdeaea;border-color:#dc2626;color:#991b1b}.e-late{background:#fff;border-color:#dc2626;color:#dc2626;border-style:dashed;border-width:1px 1px 1px 3px}
+.lg{display:flex;gap:16px;font-size:12.5px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.evrow{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;border:1px solid var(--line2);margin-bottom:10px}
+.evrow .tm{font-weight:700;font-size:13px;min-width:44px}
+.evrow .chk{width:22px;height:22px;border-radius:7px;border:2px solid #cbd5e1;display:grid;place-items:center;cursor:pointer;flex:none;margin-left:auto}
+.evrow .chk.on{background:#16a34a;border-color:#16a34a;color:#fff}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:100}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:18px;width:560px;max-width:94vw;max-height:90vh;overflow:auto;box-shadow:0 40px 80px -20px rgba(15,23,42,.5);animation:pop .18s ease}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}}
+.modal .mh{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.modal .mh h2{font-size:18px}.modal .mh .x{margin-left:auto;cursor:pointer;color:var(--mut)}
+.modal .mb{padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.modal .mf{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#fbfcfe}
+.fl{display:flex;flex-direction:column;gap:6px}.fl.w{grid-column:1/-1}
+.fl label{font-size:12.5px;font-weight:600;color:var(--txt2)}
+.fl .inp,.fl .sel{width:100%}
+/* toast */
+.toasts{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:10px;z-index:200}
+.toast{background:#0f172a;color:#fff;padding:13px 18px;border-radius:12px;box-shadow:0 20px 40px -10px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center;animation:pop .2s ease;font-weight:500}
+.toast.err{background:#b91c1c}
+.toast svg{color:#4ade80}.toast.err svg{color:#fff}
+.mc{display:flex;flex-direction:column;gap:14px}
+.mc .top2{display:flex;gap:14px;align-items:center}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat3 div{background:#f8fafc;border-radius:10px;padding:10px 12px}.stat3 b{font-size:20px;display:block}.stat3 small{color:var(--mut);font-size:12px}
+.qty{display:flex;align-items:center;gap:8px}
+/* ---------- adaptive ---------- */
+.burger,.scrim,.agenda{display:none}
+.tw{overflow-x:auto}
+.ag{display:flex;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line2);cursor:pointer}
+.ag:last-child{border-bottom:0}
+.ag.sel{background:#f5f3ff}.ag.t .agd b{background:var(--pri);color:#fff}
+.agd{width:44px;text-align:center;flex:none}.agd b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:15px}.agd small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase}
+.ag .ev{white-space:normal}
+@media (max-width:1100px){
+  .side{width:78px;padding:22px 12px 16px}
+  .logo{margin:0 auto 28px}.logo>div:last-child{display:none}
+  .nav h6{font-size:0;height:1px;background:rgba(255,255,255,.08);margin:12px 8px}
+  .nav a{font-size:0;justify-content:center;padding:12px}
+  .nav a svg{width:20px;height:20px}
+  .nav a .cnt{position:absolute;top:3px;right:5px;font-size:10px;padding:0 5px}
+  .nav a.on:before{left:-12px}
+  .me{justify-content:center;padding:8px}.me>div:last-child{display:none}
+  .top{padding:0 20px}.today{display:none}.gs{width:auto;flex:1;max-width:520px}.top .btn.p{margin-left:auto}
+  .content{padding:22px 20px 40px}
+  .grid[style*="1.7fr"],.grid[style*="1.3fr"]{grid-template-columns:1fr!important}
+  .grid[style*="repeat(4"]{grid-template-columns:repeat(2,1fr)!important}
+  .grid[style*="repeat(5"]{grid-template-columns:repeat(3,1fr)!important}
+  .grid[style*="repeat(3"],.grid[style*="1fr 1fr 1fr"]{grid-template-columns:repeat(2,1fr)!important}
+  .schw{flex-direction:column}.schs{width:100%!important;display:grid!important;grid-template-columns:repeat(2,1fr)}
+  .cal .c{min-height:96px}
+}
+@media (max-width:720px){
+  body{font-size:14px}
+  .side{position:fixed;z-index:150;top:0;bottom:0;left:0;width:280px;padding:20px 16px;transform:translateX(-102%);transition:transform .25s ease}
+  body.nav-open .side{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.35)}
+  .scrim{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:140}
+  body.nav-open .scrim{display:block}
+  .logo{margin:0 8px 26px}.logo>div:last-child{display:block}
+  .nav h6{font-size:10.5px;height:auto;background:none;margin:18px 12px 8px}
+  .nav a{font-size:15px;justify-content:flex-start;padding:12px}
+  .nav a .cnt{position:static;font-size:11px;padding:1px 7px}
+  .nav a.on:before{left:-16px}
+  .me{justify-content:flex-start;padding:12px}.me>div:last-child{display:block}
+  .burger{display:grid;flex:none}
+  .top{height:62px;padding:0 12px;gap:8px}
+  .gs{max-width:none}.gs .box{height:42px;padding:0 12px}.gs kbd{display:none}
+  .dd{position:fixed;top:66px;left:8px;right:8px;max-height:72vh}
+  .pop{position:fixed;top:66px;left:8px;right:8px;width:auto;max-height:75vh;overflow:auto}
+  .top .btn.p{width:42px;padding:0;justify-content:center;flex:none}.top .btn.p .bt{display:none}
+  .content{padding:18px 14px 90px}
+  .ph{flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}.ph h1{font-size:21px}
+  .ph .acts{margin-left:0;width:100%;flex-wrap:wrap}.ph .acts .btn{flex:1 1 auto;justify-content:center;height:40px;padding:0 12px;font-size:13.5px}
+  .grid{gap:12px}
+  .grid,.grid[style*="1fr 1fr"],.grid[style*="repeat(3"],.grid[style*="1fr 1fr 1fr"]{grid-template-columns:1fr!important}
+  .grid[style*="repeat(4"],.grid[style*="repeat(5"]{grid-template-columns:repeat(2,1fr)!important}
+  .grid[style*="margin-top:20px"]{margin-top:12px!important}
+  .card{padding:16px;border-radius:12px}
+  .kpi{gap:10px;padding:14px}.kpi .ic{width:38px;height:38px;border-radius:11px}.kpi .ic svg{width:19px;height:19px}.kpi b{font-size:26px}.kpi span{font-size:12.5px}.kpi .tr{display:none}
+  .card>table{display:block;overflow-x:auto}
+  .tabs{width:100%;overflow-x:auto;scrollbar-width:none}.tabs span{white-space:nowrap;flex:none}
+  .filters .srch{width:100%}.filters .srch .inp{width:100%!important}.filters .sel{flex:1 1 45%;min-width:0}
+  .inp,.sel,textarea,#gq{font-size:16px}
+  /* tables -> cards */
+  .tw{background:none;border:0;box-shadow:none;overflow:visible}
+  .rt,.rt tbody{display:block}
+  .rt tr:first-child{display:none}
+  .rt tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+  .rt td{border:0!important;padding:0;white-space:normal;background:none!important;font-size:13.5px;min-width:0}
+  .rt td[data-l]:before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--mut2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  .rt td.c-full{grid-column:1/-1}
+  .rt td.c-id{order:-2;font-size:15px}.rt td.c-st{order:-1;justify-self:end}
+  .rt td.c-hide{display:none}
+  .pg{flex-wrap:wrap;gap:10px;justify-content:center}
+  /* request page */
+  .st{width:auto;flex:none;font-size:10.5px;gap:5px}.st i{width:28px;height:28px;font-size:12px}.ln{margin-bottom:20px;min-width:8px}
+  .card[style*="padding:22px 30px"]{padding:16px 12px!important}
+  .kv{grid-template-columns:118px 1fr;row-gap:10px}
+  /* schedule */
+  .calh{flex-wrap:wrap}.calh .lg{margin-left:0!important;width:100%;flex-wrap:wrap;gap:10px}.calh h2{min-width:0!important;font-size:18px!important}
+  .cal{display:none}.agenda{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+  .schs{grid-template-columns:1fr}
+  /* modal -> bottom sheet */
+  .ov{align-items:flex-end}
+  .modal{width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:92vh;animation:sheet .22s ease}
+  .modal .mb{grid-template-columns:1fr;padding:16px}.modal .mh,.modal .mf{padding:14px 16px}.modal .mf .btn{flex:1;justify-content:center}
+  .toasts{left:12px;right:12px;bottom:16px}
+  .stat3 b{font-size:18px}
+}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+@media print{.side,.top,.no-print,.toasts{display:none!important}body{overflow:visible;display:block;background:#fff}.content{overflow:visible;padding:0}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <div class="logo"><div class="m"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2v7.4M3 7l6.8 3.8M21 7l-6.8 3.8M12 14.6V22"/></svg></div><div><b>TechNexus</b><small>Сервис и учёт IT-техники</small></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="me" data-go="#/settings"><div class="av" id="meAv">КМ</div><div><div style="color:#fff;font-weight:600" id="meName">Кадыров М.</div><div style="font-size:12px">Администратор</div></div></div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="ib burger" data-act="burger"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
+    <div class="gs" id="gs">
+      <div class="box"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="gq" placeholder="Поиск: заявка, инв. номер, модель, сотрудник, мастер…" autocomplete="off"><kbd>Ctrl K</kbd></div>
+      <div class="dd" id="gdd"></div>
+    </div>
+    <span class="today" id="todayLbl"></span>
+    <div class="ib" id="bell"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot" id="bellN"></span></div>
+    <div class="pop" id="pop"></div>
+    <button class="btn p" data-act="newReq"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="bt">Новая заявка</span></button>
+  </header>
+  <main class="content" id="view"></main>
+</div>
+
+<div class="scrim" data-act="closeNav"></div>
+<div class="ov" id="ov"><form class="modal" id="modal" autocomplete="off"></form></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addMonths=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parse=s=>{const[y,m,d]=String(s).slice(0,10).split('-');return new Date(+y,m-1,+d)};
+const fd=s=>{if(!s)return'—';const d=s instanceof Date?s:parse(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()};
+const fdt=s=>{const d=new Date(s);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const nowIso=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const money=n=>Math.round(n).toLocaleString('ru-RU')+' смн';
+const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONS=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;return n>10&&n<20?c:n1>1&&n1<5?b:n1==1?a:c};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+const IC={
+dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+req:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
+pc:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+laptop:'<rect x="4" y="4" width="16" height="11" rx="2"/><path d="M2 20h20"/>',
+printer:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+server:'<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+ups:'<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+pkg:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+cog:'<path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>',
+up:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+};
+const ic=(n,st='')=>`<svg class="i" viewBox="0 0 24 24" ${st?`style="${st}"`:''}>${IC[n]||IC.box}</svg>`;
+
+const TYPES={pc:{n:'Компьютер',iv:6},laptop:{n:'Ноутбук',iv:6},printer:{n:'Принтер / МФУ',iv:3},server:{n:'Сервер',iv:3},monitor:{n:'Монитор',iv:12},ups:{n:'ИБП',iv:12}};
+const ST={new:['Новая','b-blue'],diag:['Диагностика','b-cyan'],work:['В работе','b-amber'],parts:['Ждёт запчасть','b-violet'],check:['Проверка','b-indigo'],done:['Готово','b-green'],off:['Списание','b-red']};
+const PR={high:['Высокий','hi',3],mid:['Средний','md',2],low:['Низкий','lo',1]};
+const OPEN=['new','diag','work','parts','check'];
+const DEPTS=['Бухгалтерия · 204','Отдел продаж · 112','Приёмная · 101','IT-отдел · 305','Отдел кадров · 210','Маркетинг · 118','Серверная · 001','Руководство · 401','Склад · 015','Юридический · 220'];
+const SERV=[['Диагностика',50],['Чистка системы охлаждения',150],['Переустановка ОС',200],['Настройка ПО и драйверов',100],['Восстановление данных',350],['Пайка / ремонт платы',400],['Настройка сети и печати',80],['Профилактика принтера',120]];
+
+/* ================= data ================= */
+const KEY='technexus_v1';
+let DB;
+function seed(){
+  const R=mulberry32(42),pick=a=>a[Math.floor(R()*a.length)],rint=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const masters=[
+    {id:1,name:'Рахимов Фарход',spec:'ПК, серверы, сети',phone:'+992 90 111-22-33',color:'#ef4444'},
+    {id:2,name:'Саидов Бахтиёр',spec:'Ноутбуки, пайка плат',phone:'+992 93 222-33-44',color:'#f59e0b'},
+    {id:3,name:'Назаров Далер',spec:'Принтеры и МФУ',phone:'+992 91 333-44-55',color:'#3b82f6'},
+    {id:4,name:'Юсупова Мадина',spec:'Периферия, ПО',phone:'+992 92 444-55-66',color:'#10b981'},
+    {id:5,name:'Олимов Шерзод',spec:'ПО, восстановление данных',phone:'+992 98 555-66-77',color:'#8b5cf6'}];
+  const D=[
+   ['ПК-БУХ-014','pc','Dell OptiPlex 7090','i5-10500 · 16 ГБ · SSD 512',0,'Ахмедова Зарина',-100],
+   ['ПК-БУХ-015','pc','Dell OptiPlex 7090','i5-10500 · 16 ГБ · SSD 512',0,'Холова Нигина',-100],
+   ['НБ-HP-207','laptop','HP ProBook 450 G8','i5-1135G7 · 8 ГБ · SSD 256',1,'Шарипова Нилуфар',-172],
+   ['НБ-HP-208','laptop','HP ProBook 450 G8','i5-1135G7 · 8 ГБ · SSD 256',1,'Мирзоев Сухроб',-60],
+   ['ПР-CAN-031','printer','Canon i-SENSYS LBP223','Лазерный · A4 · сеть',2,'Каримова Лола',-81],
+   ['МН-SAM-088','monitor','Samsung S24R350','24" · IPS · 1920×1080',3,'Олимов Шерзод',-200],
+   ['ПК-ОК-006','pc','Lenovo ThinkCentre M70','i3-10100 · 8 ГБ · HDD 1 ТБ',4,'Гафуров Илхом',-225],
+   ['ПК-ОК-009','pc','Lenovo ThinkCentre M70','i3-10100 · 8 ГБ · HDD 1 ТБ',4,'Раджабова Сабина',-210],
+   ['НБ-AS-115','laptop','Asus VivoBook 15','Ryzen 5 5500U · 8 ГБ · SSD 512',5,'Зокиров Фируз',-90],
+   ['SRV-01','server','HP ProLiant DL380 Gen10','2× Xeon Silver 4210 · 64 ГБ · RAID 10',6,'IT-отдел',-3],
+   ['SRV-02','server','Dell PowerEdge R540','Xeon Silver 4214 · 32 ГБ · RAID 5',6,'IT-отдел',-10],
+   ['ИБП-APC-03','ups','APC Smart-UPS 1500','1500 ВА · 2 батареи',6,'IT-отдел',-6],
+   ['НБ-LN-098','laptop','Lenovo ThinkPad E14','Ryzen 5 · 16 ГБ · SSD 512',7,'Назаров Рустам',-4],
+   ['ПК-СКЛ-002','pc','HP ProDesk 400 G4','i3-7100 · 4 ГБ · HDD 500',8,'—',-400,1],
+   ['ПР-HP-012','printer','HP LaserJet Pro M428 MFP','МФУ · A4 · дуплекс',0,'Бухгалтерия',-120],
+   ['ПР-HP-019','printer','HP LaserJet Pro M404','Лазерный · A4',9,'Юридический отдел',-40],
+   ['ПК-ЮР-003','pc','HP ProDesk 600 G6','i5-10500 · 8 ГБ · SSD 256',9,'Абдуллоев Комрон',-150],
+   ['ПК-МРК-021','pc','Acer Veriton X','i5-12400 · 16 ГБ · SSD 512',5,'Сафарова Мехрона',-30],
+   ['ПК-IT-001','pc','Сборка Ryzen 7','Ryzen 7 5700X · 32 ГБ · SSD 1 ТБ',3,'Кадыров М.',-20],
+   ['МН-DEL-102','monitor','Dell P2422H','24" · IPS · 1920×1080',7,'Назаров Рустам',-100],
+   ['НБ-AP-301','laptop','Apple MacBook Air M2','M2 · 8 ГБ · SSD 256',7,'Назаров Рустам',-50],
+   ['ПК-ПРД-010','pc','Lenovo IdeaCentre 3','i5-11400 · 8 ГБ · SSD 256',1,'Хасанов Анвар',-185],
+   ['ПР-EPS-007','printer','Epson L3250','Струйный · СНПЧ · Wi-Fi',5,'Маркетинг',-95],
+   ['ИБП-APC-07','ups','APC Back-UPS 650','650 ВА',2,'Приёмная',-300]];
+  const devices=D.map((d,i)=>({id:i+1,inv:d[0],type:d[1],model:d[2],specs:d[3],dept:DEPTS[d[4]],owner:d[5],lastTO:ymd(addDays(TODAY,d[6])),
+    serial:(['5CD','PF2','SN','CN','R9X'][i%5])+String(100000+Math.floor(R()*899999)),off:!!d[7],bought:ymd(addDays(TODAY,-rint(300,1500)))}));
+  const parts=[
+   ['Термопаста Arctic MX-4','Расходники',14,5,60],['Кулер HP ProBook 450 G8','Охлаждение',2,1,280],['SSD Kingston A400 480 ГБ','Накопители',6,2,420],
+   ['ОЗУ DDR4 8 ГБ 3200','Память',9,3,350],['Блок питания 500W','Питание',3,2,480],['Картридж Canon 052','Картриджи',4,5,650],
+   ['Ролик захвата Canon LBP','Принтеры',0,2,120],['Клавиатура USB Logitech','Периферия',7,3,110],['Мышь USB Logitech','Периферия',12,4,60],
+   ['Аккумулятор Asus VivoBook 15','Аккумуляторы',0,1,520],['Матрица 15.6" FHD IPS','Экраны',1,1,900],['Батарея ИБП 12V 9Ah','Питание',6,4,260],
+   ['Картридж HP 59A','Картриджи',3,3,780],['Кабель HDMI 1.8 м','Кабели',15,5,40]].map((p,i)=>({id:i+1,name:p[0],cat:p[1],qty:p[2],min:p[3],price:p[4]}));
+  const PROB={pc:['Не включается','Синий экран (BSOD)','Сильно шумит','Медленно работает','Не видит жёсткий диск','Сам перезагружается','Нет изображения','Не работают USB-порты'],
+   laptop:['Перегрев, сильный шум','Не заряжается','Разбит экран','Не работает клавиатура','Медленно работает','Не включается после обновления'],
+   printer:['Замятие бумаги','Полосы при печати','Не печатает по сети','Закончился тонер','Ошибка ролика подачи'],
+   server:['Ошибка RAID-массива','Высокая температура','Не отвечает служба','Мало места на диске'],
+   monitor:['Мерцает изображение','Нет сигнала','Битые пиксели'],ups:['Пищит, ошибка батареи','Не держит нагрузку']};
+  const DIAG=['Забита система охлаждения, высохла термопаста','Неисправен накопитель, много битых секторов','Повреждены системные файлы ОС','Износ ролика подачи бумаги','Вышел из строя блок питания','Окислены контакты модуля памяти'];
+  const reqs=[];
+  const live=devices.filter(d=>!d.off||true);
+  for(let k=0;k<168;k++){
+    const dv=pick(live),c=addDays(TODAY,-rint(9,360));c.setHours(rint(8,17),rint(0,59));
+    const m=rint(1,5),dur=rint(0,4),cl=addDays(c,dur);cl.setHours(rint(9,18),rint(0,59));
+    const works=[];const nW=rint(1,3);for(let j=0;j<nW;j++){if(R()<.55){const s=pick(SERV);works.push({name:s[0],qty:1,price:s[1]})}else{const p=pick(parts);works.push({name:p.name,qty:1,price:p.price})}}
+    const off=R()<.04;
+    reqs.push({device:dv.id,problem:pick(PROB[dv.type]),diagnosis:pick(DIAG),master:m,priority:pick(['low','mid','mid','high']),status:off?'off':'done',
+      created:ymd(c)+'T'+pad(c.getHours())+':'+pad(c.getMinutes()),closed:ymd(cl)+'T'+pad(cl.getHours())+':'+pad(cl.getMinutes()),due:ymd(addDays(c,3)),applicant:dv.owner,works,history:[]});
+  }
+  reqs.sort((a,b)=>a.created<b.created?-1:1);
+  const O=[ // devIdx,problem,prio,status,master,dayOffset,time,diag
+   [6,'Синий экран (BSOD)','high','work',1,-2,'10:45','Повреждён системный диск, требуется замена SSD'],
+   [8,'Не заряжается','mid','parts',5,-3,'14:30','Аккумулятор не держит заряд, нужна замена'],
+   [16,'Медленно работает','low','check',4,-3,'09:10','Переполнен диск, вирусное ПО'],
+   [22,'Не печатает по сети','mid','work',3,-4,'15:05',''],
+   [5,'Мерцает изображение','low','new',0,-2,'15:20',''],
+   [17,'Не работают USB-порты','low','diag',4,-1,'12:15',''],
+   [4,'Замятие бумаги','mid','parts',3,-1,'11:02','Износ ролика захвата'],
+   [2,'Перегрев, сильный шум','mid','work',2,-1,'16:40','Забита система охлаждения, высохла термопаста, износ кулера. Температура CPU под нагрузкой — 98 °C'],
+   [14,'Полосы при печати','mid','new',0,0,'08:30',''],
+   [0,'Не включается','high','diag',1,0,'09:14',''],
+   [1,'Нет изображения','high','new',0,0,'10:20','']];
+  O.forEach(o=>{const dv=devices[o[0]],c=addDays(TODAY,o[5]);const cr=ymd(c)+'T'+o[6];
+    const works=[];
+    if(o[0]==2)works.push({name:'Чистка системы охлаждения',qty:1,price:150},{name:'Термопаста Arctic MX-4',qty:1,price:60,part:1},{name:'Кулер HP ProBook 450 G8',qty:1,price:280,part:2});
+    if(o[0]==6)works.push({name:'Диагностика',qty:1,price:50},{name:'SSD Kingston A400 480 ГБ',qty:1,price:420,part:3});
+    if(o[0]==16)works.push({name:'Восстановление данных',qty:1,price:350},{name:'Переустановка ОС',qty:1,price:200});
+    reqs.push({device:dv.id,problem:o[1],diagnosis:o[7],master:o[4]||null,priority:o[2],status:o[3],created:cr,due:ymd(addDays(c,o[2]=='high'?1:o[2]=='mid'?3:5)),applicant:dv.owner,works,history:[]});
+  });
+  reqs.forEach((r,i)=>{r.id=901+i;const ms=r.master?masters.find(m=>m.id==r.master):null,mn=ms?short(ms.name):'';
+    const h=[{t:r.created,who:r.applicant,text:'Заявка создана'}];
+    const t2=r.created.slice(0,11)+pad(Math.min(23,+r.created.slice(11,13)+0))+':'+pad(Math.min(59,+r.created.slice(14,16)+12));
+    if(ms)h.push({t:t2,who:'Кадыров М.',text:'Назначен мастер: '+mn});
+    if(r.status!='new'&&ms)h.push({t:t2,who:mn,text:'Начата диагностика'});
+    if(r.diagnosis&&r.status!='new'&&r.status!='diag')h.push({t:t2,who:mn,text:'Диагноз: '+r.diagnosis});
+    if(['work','parts','check','done','off'].includes(r.status)&&ms)h.push({t:t2,who:mn,text:'Статус → В работе'});
+    if(r.status=='parts')h.push({t:t2,who:mn,text:'Статус → Ждёт запчасть'});
+    if(r.status=='check')h.push({t:t2,who:mn,text:'Статус → Проверка'});
+    if(r.status=='done')h.push({t:r.closed,who:mn,text:'Ремонт завершён, устройство выдано'});
+    if(r.status=='off')h.push({t:r.closed,who:mn,text:'Устройство признано неремонтопригодным'});
+    r.history=h.reverse();});
+  const EV=[[-25,'ТО: Отдел кадров','to',1,'10:00'],[-22,'Картриджи, 3 этаж','cart',3,'11:00'],[-19,'ТО: Бухгалтерия, 4 ПК','to',1,'10:00'],[-17,'Замена картриджей, 1 этаж','cart',3,'14:00'],
+   [-14,'ТО: IT-отдел','to',5,'11:00'],[-12,'ТО: Маркетинг, 3 ноутбука','to',2,'10:00'],[-10,'SRV-02: проверка','crit',1,'09:00'],[-6,'ТО: Руководство','to',2,'15:00'],
+   [-6,'ИБП APC-03: тест батарей','crit',1,'17:00'],[-4,'ТО: ThinkPad E14','to',2,'12:00'],[-3,'SRV-01: проверка RAID','crit',1,'09:00'],[-2,'ТО: ПК-ОК-006 (перенос)','to',1,'10:00',1],
+   [0,'ТО: Отдел продаж, 5 ПК','to',2,'10:00'],[0,'Замена картриджей, 2 этаж','cart',4,'14:00'],[1,'ТО: Отдел кадров, 6 ПК','to',1,'10:00'],
+   [2,'Профилактика принтеров, 2 этаж','to',3,'11:00'],[3,'SRV-01: бэкап и проверка дисков','crit',1,'18:00'],[4,'ТО: Склад, 2 ПК','to',5,'10:00'],
+   [7,'ТО: Приёмная','to',4,'10:00'],[7,'Тонер для МФУ','cart',3,'15:00'],[8,'Обновление ПО серверов','crit',1,'20:00'],[9,'ТО: Бухгалтерия','to',1,'10:00'],
+   [11,'ТО: Юридический отдел','to',4,'11:00'],[14,'ТО: Маркетинг, 2 ПК','to',5,'10:00'],[16,'ИБП: замена батарей','crit',1,'16:00'],[21,'ТО: Отдел продаж, ноутбуки','to',2,'10:00'],
+   [25,'Профилактика МФУ','to',3,'12:00'],[30,'ТО: IT-отдел','to',5,'10:00'],[35,'SRV-02: обновление прошивки','crit',1,'19:00']];
+  const events=EV.map((e,i)=>({id:i+1,date:ymd(addDays(TODAY,e[0])),title:e[1],kind:e[2],master:e[3],time:e[4],done:e[0]<0&&!e[5]}));
+  return {v:1,user:{name:'Кадыров М.',full:'Кадыров М.'},masters,devices,parts,reqs,events};
+}
+function load(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!DB||!DB.reqs){DB=seed();save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+
+/* ================= getters ================= */
+function short(n){const p=String(n).split(' ');return p.length>1?p[0]+' '+p[1][0]+'.':n}
+const devBy=id=>DB.devices.find(d=>d.id==id);
+const mBy=id=>DB.masters.find(m=>m.id==id);
+const mName=id=>{const m=mBy(id);return m?short(m.name):'—'};
+const ini=n=>String(n).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const isOpen=r=>OPEN.includes(r.status);
+const nextTO=d=>addMonths(parse(d.lastTO),TYPES[d.type].iv);
+const overdue=d=>!d.off&&nextTO(d)<TODAY;
+function devState(d){if(d.off)return['Списан','b-red'];const o=DB.reqs.filter(r=>r.device==d.id&&isOpen(r));if(o.some(r=>r.status=='parts'))return['Ждёт запчасть','b-violet'];if(o.length)return['В ремонте','b-amber'];return['Исправен','b-green']}
+const total=r=>r.works.reduce((s,w)=>s+w.qty*w.price,0);
+const badge=s=>`<span class="bd ${ST[s][1]}">${ST[s][0]}</span>`;
+const prio=p=>`<span class="pr ${PR[p][1]}"><i>${[1,2,3].map(k=>`<u class="${k<=PR[p][2]?'f':''}"></u>`).join('')}</i>${PR[p][0]}</span>`;
+const mload=id=>DB.reqs.filter(r=>r.master==id&&isOpen(r)).length;
+const devCell=d=>d?`<div class="dev"><div class="d">${ic(d.type)}</div><div>${esc(d.model)}<small>${TYPES[d.type].n}</small></div></div>`:'—';
+const mAv=(m,s='s')=>m?`<div class="av ${s}" style="background:${m.color}">${ini(m.name)}</div>`:'';
+
+/* ================= ui ================= */
+let UI={req:{tab:'all',dept:'',master:'',prio:'',q:'',page:1},dev:{type:'',dept:'',state:'',to:'',q:''},cal:{y:TODAY.getFullYear(),m:TODAY.getMonth(),sel:ymd(TODAY)},parts:{q:'',low:false}};
+function toast(t,err){const e=document.createElement('div');e.className='toast'+(err?' err':'');e.innerHTML=ic(err?'alert':'check')+esc(t);$('#toasts').append(e);setTimeout(()=>e.remove(),3200)}
+function hl(text,q){text=esc(text);if(!q)return text;const i=text.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?text:text.slice(0,i)+'<mark>'+text.slice(i,i+esc(q).length)+'</mark>'+text.slice(i+esc(q).length)}
+const NAV=[['dash','Главная','dash'],['requests','Заявки на ремонт','req'],['devices','Оборудование','pc'],['schedule','График ТО','cal'],['h','СПРАВОЧНИКИ'],['parts','Склад запчастей','pkg'],['masters','Мастера','users'],['h','СИСТЕМА'],['settings','Настройки','cog']];
+function renderNav(cur){
+  const nNew=DB.reqs.filter(r=>r.status=='new').length,low=DB.parts.filter(p=>p.qty<p.min).length,ovd=DB.devices.filter(overdue).length;
+  $('#nav').innerHTML=NAV.map(n=>n[0]=='h'?`<h6>${n[1]}</h6>`:`<a data-go="#/${n[0]}" title="${n[1]}" class="${cur==n[0]?'on':''}">${ic(n[2])}${n[1]}${n[0]=='requests'&&nNew?`<span class="cnt">${nNew}</span>`:''}${n[0]=='parts'&&low?`<span class="cnt">${low}</span>`:''}${n[0]=='schedule'&&ovd?`<span class="cnt v">${ovd}</span>`:''}</a>`).join('');
+  $('#meName').textContent=DB.user.name;$('#meAv').textContent=ini(DB.user.name);
+  const notes=notifs();$('#bellN').textContent=notes.length;$('#bellN').style.display=notes.length?'grid':'none';
+}
+function notifs(){const a=[];
+  DB.reqs.filter(r=>r.status=='new'&&!r.master).forEach(r=>a.push({ic:'req',c:'#4f46e5',t:`Заявка #${r.id} без мастера`,s:devBy(r.device).inv+' · '+r.problem,go:'#/request/'+r.id}));
+  DB.reqs.filter(r=>isOpen(r)&&parse(r.due)<TODAY).forEach(r=>a.push({ic:'clock',c:'#dc2626',t:`Просрочен срок по заявке #${r.id}`,s:'Срок был '+fd(r.due),go:'#/request/'+r.id}));
+  const o=DB.devices.filter(overdue);if(o.length)a.push({ic:'alert',c:'#d97706',t:`Просрочено ТО: ${o.length} ${plural(o.length,'устройство','устройства','устройств')}`,s:o.slice(0,3).map(d=>d.inv).join(', ')+(o.length>3?' …':''),go:'#/devices?to=late'});
+  DB.parts.filter(p=>p.qty<p.min).forEach(p=>a.push({ic:'pkg',c:'#7c3aed',t:`Заканчивается: ${p.name}`,s:`Осталось ${p.qty} шт · минимум ${p.min}`,go:'#/parts'}));
+  return a}
+
+/* ================= views ================= */
+const V={};
+V.dash=()=>{
+  const open=DB.reqs.filter(isOpen),work=open.filter(r=>['diag','work','check'].includes(r.status)),parts=open.filter(r=>r.status=='parts');
+  const wk=DB.events.filter(e=>{const d=parse(e.date);return d>=TODAY&&d<=addDays(TODAY,7)});
+  const late=DB.devices.filter(overdue).length;
+  const months=[];for(let i=11;i>=0;i--){const d=addMonths(new Date(TODAY.getFullYear(),TODAY.getMonth(),1),-i);months.push({y:d.getFullYear(),m:d.getMonth(),c:0,x:0})}
+  DB.reqs.forEach(r=>{const c=parse(r.created),f=months.find(m=>m.y==c.getFullYear()&&m.m==c.getMonth());if(f)f.c++;if(r.closed){const x=parse(r.closed),g=months.find(m=>m.y==x.getFullYear()&&m.m==x.getMonth());if(g)g.x++}});
+  const mx=Math.max(...months.map(m=>Math.max(m.c,m.x)))*1.15||1,H=200,W=780;
+  let bars='';months.forEach((m,i)=>{const x=40+i*((W-50)/12),h1=m.c/mx*H,h2=m.x/mx*H;
+    bars+=`<g><title>${MON[m.m]} ${m.y}: создано ${m.c}, закрыто ${m.x}</title><rect x="${x}" y="${H+10-h1}" width="20" height="${h1}" rx="5" fill="url(#g1)"/><rect x="${x+24}" y="${H+10-h2}" width="20" height="${h2}" rx="5" fill="#c7d2fe"/><text x="${x+22}" y="${H+30}" font-size="11.5" fill="#94a3b8" text-anchor="middle">${MONS[m.m]}</text></g>`});
+  let grid='';for(let k=0;k<=4;k++){const y=10+H*k/4;grid+=`<line x1="34" x2="${W}" y1="${y}" y2="${y}" stroke="#eef1f6"/><text x="0" y="${y+4}" font-size="11" fill="#94a3b8">${Math.round(mx*(4-k)/4)}</text>`}
+  const doneMonth=months[11].x;
+  const kp=(t,v,lbl,icn,grad,go,tr)=>`<div class="card kpi" data-go="${go}" style="--glow:${grad.split(',')[1]}"><div class="row"><div class="ic" style="background:linear-gradient(135deg,${grad})">${ic(icn)}</div>${tr||''}</div><div><b>${v}</b></div><span>${lbl}</span></div>`;
+  const ml=DB.masters.map(m=>({m,n:mload(m.id)})).sort((a,b)=>b.n-a.n),mm=Math.max(4,...ml.map(x=>x.n));
+  const recent=[...DB.reqs].sort((a,b)=>b.id-a.id).slice(0,6);
+  const up=DB.events.filter(e=>!e.done&&parse(e.date)>=TODAY).sort((a,b)=>(a.date+a.time)<(b.date+b.time)?-1:1).slice(0,5);
+  const low=DB.parts.filter(p=>p.qty<p.min);
+  const hr=new Date().getHours(),greet=hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+  return `<div class="ph"><div><h1>${greet}, ${esc(DB.user.name.split(' ')[0])} 👋</h1><p>Сводка по обслуживанию техники на ${fd(TODAY)}</p></div><div class="acts"><button class="btn g" data-go="#/schedule">${ic('cal')}График ТО</button></div></div>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+   ${kp('',open.length,'Открытые заявки','req','#6366f1,#8b5cf6','#/requests',`<span class="tr b-blue">${DB.reqs.filter(r=>r.status=='new').length} новых</span>`)}
+   ${kp('',work.length,'Сейчас в ремонте','wrench','#f59e0b,#f97316','#/requests?tab=work',`<span class="tr b-green">закрыто за месяц: ${doneMonth}</span>`)}
+   ${kp('',parts.length,'Ждут запчасти','pkg','#a855f7,#d946ef','#/requests?tab=parts',low.length?`<span class="tr b-red">на складе мало: ${low.length}</span>`:'')}
+   ${kp('',wk.length,'Работ ТО на 7 дней','cal','#10b981,#14b8a6','#/schedule',late?`<span class="tr b-red">просрочено: ${late}</span>`:'<span class="tr b-green">всё в срок</span>')}
+  </div>
+  <div class="grid" style="grid-template-columns:1.7fr 1fr;margin-top:20px">
+   <div class="card"><h3>Заявки за 12 месяцев<span class="lg" style="margin-left:auto"><span><i style="background:#6366f1"></i>Создано</span><span><i style="background:#c7d2fe"></i>Закрыто</span></span></h3>
+    <svg viewBox="0 0 ${W} 245" style="width:100%;height:auto;display:block"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>${grid}${bars}</svg></div>
+   <div class="card"><h3>Загрузка мастеров<span class="lk" data-go="#/masters">Все →</span></h3>
+    <div style="display:flex;flex-direction:column;gap:15px">${ml.map(({m,n})=>`<div style="display:flex;gap:12px;align-items:center;cursor:pointer" data-go="#/requests?master=${m.id}">${mAv(m)}<div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="font-weight:600">${esc(short(m.name))}</b><span class="mut">${n} ${plural(n,'заявка','заявки','заявок')}</span></div><div class="bar"><i style="width:${n/mm*100}%;background:${n>=4?'#ef4444':n>=2?'#f59e0b':'#10b981'}"></i></div></div></div>`).join('')}</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.7fr 1fr;margin-top:20px">
+   <div class="card" style="padding-bottom:6px"><h3>Последние заявки<span class="lk" data-go="#/requests">Все заявки →</span></h3>
+    <table><tr><th>№</th><th>Устройство</th><th>Неисправность</th><th>Мастер</th><th>Статус</th></tr>
+    ${recent.map(r=>{const d=devBy(r.device);return `<tr class="cl" data-go="#/request/${r.id}"><td class="id">#${r.id}</td><td>${devCell(d)}</td><td>${esc(r.problem)}</td><td>${r.master?esc(mName(r.master)):'<span class="mut">не назначен</span>'}</td><td>${badge(r.status)}</td></tr>`}).join('')}</table></div>
+   <div class="grid" style="align-content:start">
+    <div class="card"><h3>Ближайшее ТО<span class="lk" data-go="#/schedule">График →</span></h3>
+     ${up.map(e=>`<div class="evrow" style="cursor:pointer" data-go="#/schedule?d=${e.date}"><div class="tm">${e.date==ymd(TODAY)?'Сегодня':fd(e.date).slice(0,5)}<div class="mut" style="font-weight:500;font-size:12px">${e.time}</div></div><div><b style="font-weight:600">${esc(e.title)}</b><div class="mut" style="font-size:12px">Мастер: ${esc(mName(e.master))}</div></div><span class="bd ${e.kind=='crit'?'b-red':e.kind=='cart'?'b-amber':'b-indigo'}" style="margin-left:auto">${e.kind=='crit'?'Важно':e.kind=='cart'?'Расходники':'ТО'}</span></div>`).join('')||'<div class="mut">Нет запланированных работ</div>'}</div>
+    ${low.length?`<div class="card" style="border-color:#f3d4fb"><h3>${ic('pkg','color:#a855f7')}Заканчивается на складе<span class="lk" data-go="#/parts">Склад →</span></h3>${low.slice(0,4).map(p=>`<div style="display:flex;justify-content:space-between;padding:6px 0"><span>${esc(p.name)}</span><b class="${p.qty==0?'hi':'md'}">${p.qty} шт</b></div>`).join('')}</div>`:''}
+   </div>
+  </div>`};
+
+function filteredReqs(){const f=UI.req,q=f.q.trim().toLowerCase();
+  return DB.reqs.filter(r=>{const d=devBy(r.device);
+    if(f.tab!='all'&&r.status!=f.tab)return false;if(f.dept&&d.dept!=f.dept)return false;if(f.master&&String(r.master)!=f.master)return false;if(f.prio&&r.priority!=f.prio)return false;
+    if(q){const s=[r.id,r.problem,r.diagnosis,d.inv,d.model,d.dept,d.owner,r.applicant,mName(r.master)].join(' ').toLowerCase();if(!s.includes(q))return false}
+    return true}).sort((a,b)=>b.id-a.id)}
+V.requests=()=>{const f=UI.req,list=filteredReqs(),per=12,pages=Math.max(1,Math.ceil(list.length/per));if(f.page>pages)f.page=pages;
+  const rows=list.slice((f.page-1)*per,f.page*per);const cnt=s=>s=='all'?DB.reqs.length:DB.reqs.filter(r=>r.status==s).length;
+  const tabs=[['all','Все'],...Object.keys(ST).map(k=>[k,ST[k][0]])];
+  return `<div class="ph"><div><h1>Заявки на ремонт</h1><p>${DB.reqs.filter(isOpen).length} открытых · ${DB.reqs.length} всего</p></div><div class="acts"><button class="btn g" data-act="csv">${ic('dl')}Экспорт в Excel</button><button class="btn p" data-act="newReq">${ic('plus')}Новая заявка</button></div></div>
+  <div class="tabs">${tabs.map(t=>`<span class="${f.tab==t[0]?'on':''}" data-tab="${t[0]}">${t[1]}<i>${cnt(t[0])}</i></span>`).join('')}</div>
+  <div class="filters">
+   <div class="srch">${ic('search')}<input class="inp" id="rq" placeholder="Поиск по заявкам…" value="${esc(f.q)}"></div>
+   <select class="sel" data-f="dept"><option value="">Все отделы</option>${DEPTS.map(d=>`<option ${f.dept==d?'selected':''}>${d}</option>`).join('')}</select>
+   <select class="sel" data-f="master"><option value="">Все мастера</option>${DB.masters.map(m=>`<option value="${m.id}" ${f.master==m.id?'selected':''}>${esc(short(m.name))}</option>`).join('')}</select>
+   <select class="sel" data-f="prio"><option value="">Любой приоритет</option>${Object.keys(PR).map(p=>`<option value="${p}" ${f.prio==p?'selected':''}>${PR[p][0]}</option>`).join('')}</select>
+   ${(f.q||f.dept||f.master||f.prio||f.tab!='all')?`<button class="btn sm g" data-act="resetF">${ic('x')}Сбросить</button>`:''}
+   <span class="mut" style="margin-left:auto">Найдено: <b style="color:var(--txt)">${list.length}</b></span></div>
+  <div class="tw"><table class="rt"><tr><th>№</th><th>Устройство</th><th>Инв. номер</th><th>Отдел</th><th>Неисправность</th><th>Мастер</th><th>Приоритет</th><th>Статус</th><th>Создана</th><th>Срок</th></tr>
+  ${rows.map(r=>{const d=devBy(r.device),late=isOpen(r)&&parse(r.due)<TODAY;return `<tr class="cl" data-go="#/request/${r.id}"><td class="id c-id">#${hl(r.id,f.q)}</td><td class="c-full">${devCell(d)}</td><td class="mono" data-l="Инв. номер">${hl(d.inv,f.q)}</td><td data-l="Отдел">${hl(d.dept,f.q)}</td><td class="c-full" data-l="Неисправность">${hl(r.problem,f.q)}</td><td data-l="Мастер">${r.master?hl(mName(r.master),f.q):'<span class="mut">—</span>'}</td><td data-l="Приоритет">${prio(r.priority)}</td><td class="c-st">${badge(r.status)}</td><td data-l="Создана">${fdt(r.created)}</td><td data-l="Срок" class="${late?'hi':''}">${isOpen(r)?fd(r.due).slice(0,5)+(late?' ⚠':''):'—'}</td></tr>`}).join('')}
+  </table>${rows.length?'':'<div class="empty">Ничего не найдено. Измените условия поиска.</div>'}</div>
+  <div class="pg"><span>Показано ${list.length?(f.page-1)*per+1:0}–${Math.min(f.page*per,list.length)} из ${list.length}</span><div class="ps">${f.page>1?`<span data-page="${f.page-1}">${ic('left')}</span>`:''}${pgNums(f.page,pages).map(n=>n=='…'?'<span>…</span>':`<span class="${n==f.page?'on':''}" data-page="${n}">${n}</span>`).join('')}${f.page<pages?`<span data-page="${f.page+1}">${ic('right')}</span>`:''}</div></div>`};
+function pgNums(p,n){if(n<=7)return[...Array(n)].map((_,i)=>i+1);const a=[1];if(p>3)a.push('…');for(let i=Math.max(2,p-1);i<=Math.min(n-1,p+1);i++)a.push(i);if(p<n-2)a.push('…');a.push(n);return a}
+
+const NEXT={new:['diag','Начать диагностику'],diag:['work','Взять в работу'],work:['check','На проверку'],parts:['work','Запчасть получена'],check:['done','Завершить и выдать']};
+V.request=id=>{const r=DB.reqs.find(x=>x.id==id);if(!r)return notFound();const d=devBy(r.device),m=mBy(r.master);
+  const order=['new','diag','work','check','done'],ci=r.status=='parts'?2:r.status=='off'?-1:order.indexOf(r.status);
+  const names=['Принята','Диагностика',r.status=='parts'?'Ждёт запчасть':'Ремонт','Проверка','Выдана'];
+  const steps=order.map((s,i)=>`<div class="st ${r.status=='off'?(i==0?'ok':''):i<ci||r.status=='done'?'ok':i==ci?'cur':''}"><i>${i<ci||r.status=='done'||(r.status=='off'&&i==0)?ic('check','width:16px;height:16px'):i+1}</i>${names[i]}</div>`+(i<4?`<div class="ln ${i<ci||r.status=='done'?'ok':''}"></div>`:'')).join('');
+  const past=DB.reqs.filter(x=>x.device==r.device&&x.id!=r.id).sort((a,b)=>b.id-a.id);
+  const nx=NEXT[r.status];
+  return `<div class="ph"><div><div class="crumb" data-go="#/requests">← Все заявки</div><h1 style="display:flex;align-items:center;gap:12px">Заявка #${r.id} ${badge(r.status)}</h1><p>${esc(d.model)} · <span class="mono">${esc(d.inv)}</span> · ${esc(d.dept)}</p></div>
+   <div class="acts no-print"><button class="btn g" data-act="print">${ic('print')}Печать акта</button>
+   ${isOpen(r)&&r.status!='parts'?`<button class="btn g" data-act="toParts">${ic('pkg')}Ждёт запчасть</button>`:''}
+   ${isOpen(r)?`<button class="btn d" data-act="writeOff">${ic('trash')}Списать</button>`:`<button class="btn g" data-act="reopen">${ic('wrench')}Вернуть в работу</button>`}
+   ${nx?`<button class="btn ${nx[0]=='done'?'ok':'p'}" data-act="step">${ic(nx[0]=='done'?'check':'right')}${nx[1]}</button>`:''}</div></div>
+  <div class="card" style="margin-bottom:20px;padding:22px 30px">${r.status=='off'?`<div style="display:flex;gap:10px;align-items:center;color:var(--bad);font-weight:600">${ic('alert')}Устройство признано неремонтопригодным и списано${r.closed?' '+fd(r.closed):''}</div>`:`<div class="steps">${steps}</div>`}</div>
+  <div class="grid" style="grid-template-columns:1fr 1.3fr 1fr">
+   <div class="grid" style="align-content:start">
+    <div class="card"><h3>${ic(d.type,'color:var(--pri)')}Устройство<span class="lk" data-go="#/device/${d.id}">Открыть →</span></h3>
+     <div class="kv"><span>Инв. номер</span><b class="mono">${esc(d.inv)}</b><span>Модель</span><b>${esc(d.model)}</b><span>Серийный №</span><b class="mono">${esc(d.serial)}</b><span>Характеристики</span><b>${esc(d.specs)}</b><span>Ответственный</span><b>${esc(d.owner)}</b><span>Отдел</span><b>${esc(d.dept)}</b><span>Следующее ТО</span><b class="${overdue(d)?'hi':''}">${fd(nextTO(d))}${overdue(d)?' ⚠':''}</b></div></div>
+    <div class="card"><h3>${ic('req','color:var(--pri)')}Заявка</h3>
+     <div class="kv"><span>Создана</span><b>${fdt(r.created)}</b><span>Заявитель</span><b>${esc(r.applicant)}</b>
+     <span>Мастер</span><select class="sel" data-rf="master" ${isOpen(r)?'':'disabled'}><option value="">— не назначен —</option>${DB.masters.map(x=>`<option value="${x.id}" ${r.master==x.id?'selected':''}>${esc(short(x.name))} (${mload(x.id)})</option>`).join('')}</select>
+     <span>Приоритет</span><select class="sel" data-rf="priority" ${isOpen(r)?'':'disabled'}>${Object.keys(PR).map(p=>`<option value="${p}" ${r.priority==p?'selected':''}>${PR[p][0]}</option>`).join('')}</select>
+     <span>Срок</span><input type="date" class="inp" data-rf="due" value="${r.due}" ${isOpen(r)?'':'disabled'}>
+     ${r.closed?`<span>Закрыта</span><b>${fdt(r.closed)}</b>`:''}</div></div>
+   </div>
+   <div class="grid" style="align-content:start">
+    <div class="card"><h3>${ic('alert','color:var(--pri)')}Неисправность и диагноз</h3>
+     <div style="background:#f8fafc;border-radius:10px;padding:12px 14px;margin-bottom:14px"><div class="mut" style="font-size:12px;font-weight:600;margin-bottom:3px">ЖАЛОБА</div>${esc(r.problem)}</div>
+     <div class="mut" style="font-size:12px;font-weight:600;margin-bottom:6px">ДИАГНОЗ МАСТЕРА</div>
+     <textarea id="diag" rows="3" placeholder="Опишите причину неисправности…">${esc(r.diagnosis)}</textarea>
+     <div style="display:flex;justify-content:flex-end;margin-top:8px" class="no-print"><button class="btn sm g" data-act="saveDiag">${ic('check')}Сохранить диагноз</button></div></div>
+    <div class="card"><h3>${ic('wrench','color:var(--pri)')}Работы и запчасти${isOpen(r)?`<span class="lk no-print" data-act="addWork">＋ Добавить</span>`:''}</h3>
+     <table><tr><th>Наименование</th><th>Кол-во</th><th style="text-align:right">Цена</th><th style="text-align:right">Сумма</th><th class="no-print"></th></tr>
+     ${r.works.map((w,i)=>`<tr><td>${esc(w.name)}${w.part?' <span class="bd b-violet" style="margin-left:4px">склад</span>':''}</td><td>${w.qty}</td><td style="text-align:right">${money(w.price)}</td><td style="text-align:right">${money(w.qty*w.price)}</td><td class="no-print" style="text-align:right">${isOpen(r)?`<span style="cursor:pointer;color:var(--mut2)" data-act="delWork" data-i="${i}">${ic('trash','width:15px;height:15px')}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Работы ещё не добавлены</td></tr>'}
+     <tr><td colspan="3"><b>Итого</b></td><td style="text-align:right"><b style="font-size:15px">${money(total(r))}</b></td><td></td></tr></table></div>
+   </div>
+   <div class="card" style="align-self:start"><h3>${ic('clock','color:var(--pri)')}История</h3>
+    <div class="no-print" style="display:flex;gap:8px;margin-bottom:18px"><input class="inp" id="cm" placeholder="Комментарий…" style="flex:1"><button class="btn sm p" data-act="comment">${ic('msg')}</button></div>
+    <div class="tl">${r.history.map(h=>{const i=h.text.indexOf(': '),sp=i>0&&i<26;return `<div><b>${esc(sp?h.text.slice(0,i):h.text)}</b><small>${fdt(h.t)} · ${esc(h.who)}</small>${sp?`<p>${esc(h.text.slice(i+2))}</p>`:''}</div>`}).join('')}</div>
+    <div style="border-top:1px solid var(--line2);padding-top:14px"><b style="font-size:13.5px">Прошлые ремонты устройства (${past.length})</b>
+    ${past.slice(0,4).map(p=>`<div style="display:flex;justify-content:space-between;margin-top:8px;cursor:pointer" data-go="#/request/${p.id}"><span><span class="id">#${p.id}</span> · ${esc(p.problem)}</span><span class="mut">${fd(p.created)}</span></div>`).join('')||'<div class="mut" style="margin-top:6px">Ремонтов не было</div>'}</div></div>
+  </div>`};
+
+function filteredDevs(){const f=UI.dev,q=f.q.trim().toLowerCase();return DB.devices.filter(d=>{
+  if(f.type&&d.type!=f.type)return false;if(f.dept&&d.dept!=f.dept)return false;
+  if(f.state){const s=devState(d)[0];if(f.state=='ok'&&s!='Исправен')return false;if(f.state=='rep'&&!['В ремонте','Ждёт запчасть'].includes(s))return false;if(f.state=='off'&&!d.off)return false}
+  if(f.to=='late'&&!overdue(d))return false;if(f.to=='soon'){const n=nextTO(d);if(d.off||n<TODAY||n>addDays(TODAY,30))return false}
+  if(q&&![d.inv,d.model,d.serial,d.owner,d.dept,d.specs,TYPES[d.type].n].join(' ').toLowerCase().includes(q))return false;return true})}
+V.devices=()=>{const f=UI.dev,list=filteredDevs();
+  const tc=t=>DB.devices.filter(d=>d.type==t&&!d.off).length;
+  const tile=(t,lbl,icn,grad)=>`<div class="card kpi" data-dtype="${t}" style="--glow:${grad.split(',')[1]};${f.type==t?'outline:2px solid #a5b4fc':''}"><div class="row"><div class="ic" style="background:linear-gradient(135deg,${grad})">${ic(icn)}</div></div><b>${tc(t)}</b><span>${lbl}</span></div>`;
+  const late=DB.devices.filter(overdue).length;
+  return `<div class="ph"><div><h1>Оборудование</h1><p>${(n=>n+' '+plural(n,'единица','единицы','единиц'))(DB.devices.filter(d=>!d.off).length)} на учёте · ${DB.devices.filter(d=>d.off).length} списано</p></div><div class="acts"><button class="btn g" data-act="csvDev">${ic('dl')}Экспорт</button><button class="btn p" data-act="newDev">${ic('plus')}Добавить устройство</button></div></div>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:20px">
+   ${tile('pc','Компьютеры','pc','#6366f1,#8b5cf6')}${tile('laptop','Ноутбуки','laptop','#06b6d4,#3b82f6')}${tile('printer','Принтеры / МФУ','printer','#f59e0b,#f97316')}${tile('server','Серверы','server','#a855f7,#d946ef')}
+   <div class="card kpi" data-dto="late" style="--glow:#ef4444;${f.to=='late'?'outline:2px solid #fca5a5':''}"><div class="row"><div class="ic" style="background:linear-gradient(135deg,#ef4444,#f97316)">${ic('alert')}</div></div><b>${late}</b><span>Просрочено ТО</span></div></div>
+  <div class="filters">
+   <div class="srch">${ic('search')}<input class="inp" id="dq" placeholder="Инв. номер, модель, серийный №, сотрудник…" value="${esc(f.q)}" style="width:360px"></div>
+   <select class="sel" data-df="type"><option value="">Все типы</option>${Object.keys(TYPES).map(t=>`<option value="${t}" ${f.type==t?'selected':''}>${TYPES[t].n}</option>`).join('')}</select>
+   <select class="sel" data-df="dept"><option value="">Все отделы</option>${DEPTS.map(d=>`<option ${f.dept==d?'selected':''}>${d}</option>`).join('')}</select>
+   <select class="sel" data-df="state"><option value="">Любое состояние</option><option value="ok" ${f.state=='ok'?'selected':''}>Исправен</option><option value="rep" ${f.state=='rep'?'selected':''}>В ремонте</option><option value="off" ${f.state=='off'?'selected':''}>Списан</option></select>
+   <select class="sel" data-df="to"><option value="">ТО: все</option><option value="late" ${f.to=='late'?'selected':''}>ТО просрочено</option><option value="soon" ${f.to=='soon'?'selected':''}>ТО в ближайшие 30 дней</option></select>
+   ${(f.q||f.type||f.dept||f.state||f.to)?`<button class="btn sm g" data-act="resetD">${ic('x')}Сбросить</button>`:''}
+   <span class="mut" style="margin-left:auto">Найдено: <b style="color:var(--txt)">${list.length}</b></span></div>
+  <div class="tw"><table class="rt"><tr><th>Инв. номер</th><th>Устройство</th><th>Характеристики</th><th>Отдел</th><th>Ответственный</th><th>Состояние</th><th>Последнее ТО</th><th>Следующее ТО</th><th>Ремонтов</th></tr>
+  ${list.map(d=>{const s=devState(d),o=overdue(d),n=DB.reqs.filter(r=>r.device==d.id).length;return `<tr class="cl" data-go="#/device/${d.id}"><td class="mono c-id">${hl(d.inv,f.q)}</td><td class="c-full"><div class="dev"><div class="d">${ic(d.type)}</div><div>${hl(d.model,f.q)}<small>${TYPES[d.type].n}</small></div></div></td><td class="mut c-full">${hl(d.specs,f.q)}</td><td data-l="Отдел">${hl(d.dept,f.q)}</td><td data-l="Ответственный">${hl(d.owner,f.q)}</td><td class="c-st"><span class="bd ${s[1]}">${s[0]}</span></td><td data-l="Последнее ТО">${d.off?'—':fd(d.lastTO)}</td><td data-l="Следующее ТО" class="${o?'hi':''}">${d.off?'—':(o?'<b>'+fd(nextTO(d))+' ⚠</b>':fd(nextTO(d)))}</td><td class="c-hide">${n}</td></tr>`}).join('')}
+  </table>${list.length?'':'<div class="empty">Устройства не найдены</div>'}</div>`};
+
+V.device=id=>{const d=devBy(id);if(!d)return notFound();const s=devState(d),rs=DB.reqs.filter(r=>r.device==d.id).sort((a,b)=>b.id-a.id),sum=rs.reduce((a,r)=>a+total(r),0),o=overdue(d);
+  return `<div class="ph"><div><div class="crumb" data-go="#/devices">← Оборудование</div><h1 style="display:flex;gap:12px;align-items:center">${esc(d.model)} <span class="bd ${s[1]}">${s[0]}</span></h1><p><span class="mono">${esc(d.inv)}</span> · ${TYPES[d.type].n} · ${esc(d.dept)}</p></div>
+   <div class="acts">${d.off?'':`<button class="btn d" data-act="devOff">${ic('trash')}Списать</button><button class="btn g" data-act="toDone">${ic('check')}Отметить ТО выполненным</button><button class="btn p" data-act="newReqDev">${ic('plus')}Создать заявку</button>`}</div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:20px">
+   <div class="card"><h3>Паспорт устройства</h3><div class="kv"><span>Инв. номер</span><b class="mono">${esc(d.inv)}</b><span>Серийный №</span><b class="mono">${esc(d.serial)}</b><span>Тип</span><b>${TYPES[d.type].n}</b><span>Модель</span><b>${esc(d.model)}</b><span>Характеристики</span><b>${esc(d.specs)}</b><span>Дата покупки</span><b>${fd(d.bought)}</b></div></div>
+   <div class="card"><h3>Размещение</h3><div class="kv"><span>Отдел / каб.</span><b>${esc(d.dept)}</b><span>Ответственный</span><b>${esc(d.owner)}</b></div>
+    <h3 style="margin-top:22px">Техническое обслуживание</h3><div class="kv"><span>Регламент</span><b>раз в ${TYPES[d.type].iv} мес.</b><span>Последнее ТО</span><b>${fd(d.lastTO)}</b><span>Следующее ТО</span><b class="${o?'hi':''}">${d.off?'—':fd(nextTO(d))+(o?' — просрочено':'')}</b></div></div>
+   <div class="card"><h3>Статистика ремонтов</h3><div class="stat3"><div><b>${rs.length}</b><small>всего заявок</small></div><div><b>${rs.filter(isOpen).length}</b><small>открытых</small></div><div><b>${Math.round(sum/1000*10)/10}к</b><small>смн затрат</small></div></div>
+    <div class="mut" style="margin-top:16px;font-size:13px;line-height:1.5">${rs.length>=5?'⚠ Частые поломки — рассмотрите замену устройства.':'Устройство в нормальном состоянии.'}</div></div>
+  </div>
+  <div class="card" style="padding-bottom:6px"><h3>История ремонтов</h3><table><tr><th>№</th><th>Неисправность</th><th>Диагноз</th><th>Мастер</th><th>Сумма</th><th>Статус</th><th>Создана</th></tr>
+  ${rs.map(r=>`<tr class="cl" data-go="#/request/${r.id}"><td class="id">#${r.id}</td><td>${esc(r.problem)}</td><td class="mut" style="white-space:normal">${esc(r.diagnosis||'—')}</td><td>${esc(mName(r.master))}</td><td>${money(total(r))}</td><td>${badge(r.status)}</td><td>${fd(r.created)}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">Ремонтов не было</td></tr>'}</table></div>`};
+
+V.schedule=()=>{const c=UI.cal,first=new Date(c.y,c.m,1),start=addDays(first,-((first.getDay()+6)%7));
+  let cells=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<div class="h">${x}</div>`).join('');
+  for(let i=0;i<42;i++){const d=addDays(start,i),k=ymd(d);if(i>=35&&d.getMonth()!=c.m)break;
+    const evs=DB.events.filter(e=>e.date==k).sort((a,b)=>a.time<b.time?-1:1);
+    cells+=`<div class="c ${d.getMonth()!=c.m?'x':''} ${k==ymd(TODAY)?'t':''} ${k==c.sel?'sel':''}" data-day="${k}"><b>${d.getDate()}</b>${evs.slice(0,3).map(e=>`<span class="ev ${evCls(e)}" title="${esc(e.time+' · '+e.title)}">${esc(e.title)}</span>`).join('')}${evs.length>3?`<span class="mut" style="font-size:11px">ещё ${evs.length-3}</span>`:''}</div>`}
+  const sel=DB.events.filter(e=>e.date==c.sel).sort((a,b)=>a.time<b.time?-1:1),late=DB.devices.filter(overdue);
+  return `<div class="ph"><div><h1>График технического обслуживания</h1><p>Плановые работы, замена расходников, обслуживание серверов</p></div><div class="acts"><button class="btn p" data-act="newEv">${ic('plus')}Запланировать работу</button></div></div>
+  <div class="schw" style="display:flex;gap:20px;align-items:flex-start"><div style="flex:1;min-width:0;width:100%">
+   <div class="calh" style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><button class="btn g sm" data-act="mPrev">${ic('left')}</button><h2 style="font-size:20px;min-width:170px;text-align:center">${MON[c.m]} ${c.y}</h2><button class="btn g sm" data-act="mNext">${ic('right')}</button><button class="btn g sm" data-act="mToday">Сегодня</button>
+   <div class="lg" style="margin-left:auto"><span><i style="background:#4f46e5"></i>Плановое ТО</span><span><i style="background:#d97706"></i>Расходники</span><span><i style="background:#dc2626"></i>Критично</span><span><i style="background:#16a34a"></i>Выполнено</span></div></div>
+   <div class="cal">${cells}</div><div class="agenda">${agenda(c)}</div></div>
+   <div class="schs" style="width:340px;flex:none;display:flex;flex-direction:column;gap:20px">
+    <div class="card"><h3>${c.sel==ymd(TODAY)?'Сегодня, ':''}${parse(c.sel).getDate()} ${MON[parse(c.sel).getMonth()].toLowerCase().replace(/ь$|й$/,'я').replace(/т$/,'та')}<span class="lk" data-act="newEv">＋ Добавить</span></h3>
+     ${sel.map(e=>`<div class="evrow"><div class="tm">${e.time}</div><div><b style="font-weight:600;${e.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(e.title)}</b><div class="mut" style="font-size:12px">Мастер: ${esc(mName(e.master))}${!e.done&&parse(e.date)<TODAY?' · <span class="hi">просрочено</span>':''}</div><span class="mut" style="font-size:12px;cursor:pointer;text-decoration:underline" data-act="delEv" data-id="${e.id}">удалить</span></div><div class="chk ${e.done?'on':''}" data-act="togEv" data-id="${e.id}" title="Отметить выполненным">${e.done?ic('check','width:14px;height:14px'):''}</div></div>`).join('')||'<div class="mut">На этот день работ нет. Нажмите «Добавить».</div>'}</div>
+    <div class="card"><h3>Регламенты ТО</h3><table>${Object.keys(TYPES).map(t=>`<tr><td><div class="dev"><div class="d">${ic(t)}</div>${TYPES[t].n}</div></td><td class="mut" style="text-align:right">раз в ${TYPES[t].iv} мес.</td></tr>`).join('')}</table></div>
+    ${late.length?`<div class="card" style="background:#fff8f8;border-color:#fbd5d5"><h3 style="color:#b91c1c">${ic('alert')}Просрочено ТО: ${late.length}</h3>${late.map(d=>`<div style="display:flex;justify-content:space-between;padding:5px 0;cursor:pointer" data-go="#/device/${d.id}"><span class="mono">${esc(d.inv)}</span><span class="hi">с ${fd(nextTO(d))}</span></div>`).join('')}</div>`:''}
+   </div></div>`};
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+function agenda(c){const days=[...new Set(DB.events.filter(e=>{const d=parse(e.date);return d.getFullYear()==c.y&&d.getMonth()==c.m}).map(e=>e.date))];
+  const t=ymd(TODAY);if(TODAY.getFullYear()==c.y&&TODAY.getMonth()==c.m&&!days.includes(t))days.push(t);days.sort();
+  return days.map(k=>{const d=parse(k),evs=DB.events.filter(e=>e.date==k).sort((a,b)=>a.time<b.time?-1:1);
+   return `<div class="ag ${k==c.sel?'sel':''} ${k==t?'t':''}" data-day="${k}"><div class="agd"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div style="flex:1;min-width:0">${evs.map(e=>`<span class="ev ${evCls(e)}">${e.time} · ${esc(e.title)}</span>`).join('')||'<span class="mut" style="font-size:12.5px">Нет работ</span>'}</div></div>`}).join('')||'<div class="empty">В этом месяце работ нет</div>'}
+const evCls=e=>e.done?'e-done':parse(e.date)<TODAY?'e-late':'e-'+e.kind;
+
+V.parts=()=>{const q=UI.parts.q.toLowerCase(),list=DB.parts.filter(p=>(!q||(p.name+' '+p.cat).toLowerCase().includes(q))&&(!UI.parts.low||p.qty<p.min));
+  const val=DB.parts.reduce((s,p)=>s+p.qty*p.price,0);
+  return `<div class="ph"><div><h1>Склад запчастей</h1><p>${DB.parts.length} позиций · на сумму ${money(val)}</p></div><div class="acts"><button class="btn p" data-act="newPart">${ic('plus')}Новая позиция</button></div></div>
+  <div class="filters"><div class="srch">${ic('search')}<input class="inp" id="pq" placeholder="Поиск запчасти…" value="${esc(UI.parts.q)}"></div>
+   <label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="plow" ${UI.parts.low?'checked':''}> Только заканчивающиеся</label></div>
+  <div class="tw"><table class="rt"><tr><th>Наименование</th><th>Категория</th><th>Остаток</th><th>Минимум</th><th>Цена</th><th>Сумма</th><th></th></tr>
+  ${list.map(p=>`<tr><td class="c-full"><b style="font-weight:600">${hl(p.name,UI.parts.q)}</b></td><td class="mut c-hide">${esc(p.cat)}</td><td class="c-full" data-l="Остаток"><div class="qty"><b class="${p.qty==0?'hi':p.qty<p.min?'md':''}" style="min-width:26px">${p.qty}</b><div class="bar" style="width:90px"><i style="width:${Math.min(100,p.qty/Math.max(p.min*2,1)*100)}%;background:${p.qty==0?'#ef4444':p.qty<p.min?'#f59e0b':'#10b981'}"></i></div>${p.qty<p.min?`<span class="bd ${p.qty==0?'b-red':'b-amber'}">${p.qty==0?'нет':'мало'}</span>`:''}</div></td><td class="mut" data-l="Минимум">${p.min}</td><td data-l="Цена">${money(p.price)}</td><td class="c-hide">${money(p.qty*p.price)}</td>
+  <td class="c-full" style="text-align:right"><button class="btn sm g" data-act="inPart" data-id="${p.id}">${ic('plus','width:15px;height:15px')}Приход</button></td></tr>`).join('')}</table>${list.length?'':'<div class="empty">Ничего не найдено</div>'}</div>`};
+
+V.masters=()=>{const mStart=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+  return `<div class="ph"><div><h1>Мастера</h1><p>${DB.masters.length} специалистов</p></div><div class="acts"><button class="btn p" data-act="newMaster">${ic('plus')}Добавить мастера</button></div></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">${DB.masters.map(m=>{const all=DB.reqs.filter(r=>r.master==m.id),op=all.filter(isOpen),dm=all.filter(r=>r.closed&&parse(r.closed)>=mStart&&r.status=='done');
+   const av=all.filter(r=>r.closed);const avg=av.length?av.reduce((s,r)=>s+(new Date(r.closed)-new Date(r.created)),0)/av.length/36e5/24:0;
+   return `<div class="card mc"><div class="top2">${mAv(m,'')}<div><b style="font-size:16px">${esc(m.name)}</b><div class="mut">${esc(m.spec)}</div></div></div>
+   <div class="stat3"><div><b>${op.length}</b><small>в работе</small></div><div><b>${dm.length}</b><small>закрыто в мес.</small></div><div><b>${avg.toFixed(1)}</b><small>дн. на ремонт</small></div></div>
+   <div class="mut">📞 ${esc(m.phone)}</div>
+   ${op.length?`<div>${op.map(r=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line2);cursor:pointer" data-go="#/request/${r.id}"><span><span class="id">#${r.id}</span> ${esc(devBy(r.device).inv)}</span>${badge(r.status)}</div>`).join('')}</div>`:'<div class="mut">Свободен — можно назначать заявки</div>'}</div>`}).join('')}</div>`};
+
+V.settings=()=>`<div class="ph"><div><h1>Настройки</h1><p>Профиль и данные системы</p></div></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;max-width:1000px">
+   <div class="card"><h3>Профиль администратора</h3><div class="fl"><label>Имя, которое видно в системе</label><input class="inp" id="uname" value="${esc(DB.user.name)}"></div><button class="btn p" style="margin-top:14px" data-act="saveUser">${ic('check')}Сохранить</button></div>
+   <div class="card"><h3>Данные</h3><p class="mut" style="line-height:1.6;margin-bottom:14px">Сейчас данные хранятся в этом браузере. В следующей версии они будут на сервере, и с системой смогут работать все сотрудники одновременно.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g" data-act="backup">${ic('dl')}Скачать резервную копию</button><button class="btn d" data-act="resetAll">${ic('trash')}Сбросить к демо-данным</button></div></div></div>`;
+function notFound(){return `<div class="empty"><h2>Не найдено</h2><p style="margin-top:8px">Запись не существует. <a data-go="#/dash" style="color:var(--pri);cursor:pointer">На главную</a></p></div>`}
+
+/* ================= router ================= */
+let CUR='';
+function route(){const h=location.hash||'#/dash',[path,qs]=h.slice(2).split('?'),[v,id]=path.split('/');const p=new URLSearchParams(qs||'');
+  if(v=='requests'&&qs){UI.req={tab:p.get('tab')||'all',dept:'',master:p.get('master')||'',prio:'',q:p.get('q')||'',page:1}}
+  if(v=='devices'&&qs){UI.dev={type:p.get('type')||'',dept:'',state:'',to:p.get('to')||'',q:p.get('q')||''}}
+  if(v=='schedule'&&p.get('d')){const d=parse(p.get('d'));UI.cal={y:d.getFullYear(),m:d.getMonth(),sel:p.get('d')}}
+  CUR=v||'dash';render(id);$('#view').scrollTop=0;
+  if(p.get('gs')){$('#gq').value=p.get('gs');gsearch(p.get('gs'))}}
+function render(id){const v=CUR,fn=V[v]||V.dash;const nav={request:'requests',device:'devices'}[v]||v;renderNav(nav);
+  if(id===undefined){const m=location.hash.match(/#\/\w+\/(\d+)/);id=m?m[1]:undefined}
+  $('#view').innerHTML=fn(id)}
+function rerender(){const a=document.activeElement,aid=a&&a.id,pos=a&&a.selectionStart;render();if(aid){const e=document.getElementById(aid);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}}
+window.addEventListener('hashchange',route);
+
+/* ================= modal ================= */
+function modal(title,body,submitLbl,onSubmit,onMount){const f=$('#modal');
+  f.innerHTML=`<div class="mh"><h2>${title}</h2><span class="x" data-close>${ic('x')}</span></div><div class="mb">${body}</div><div class="mf"><button type="button" class="btn g" data-close>Отмена</button><button class="btn p">${submitLbl}</button></div>`;
+  $('#ov').classList.add('on');f.onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(f));if(onSubmit(data)!==false)closeModal()};
+  onMount&&onMount(f);const first=f.querySelector('input,select,textarea');first&&first.focus()}
+function closeModal(){$('#ov').classList.remove('on')}
+const fl=(lbl,inner,w)=>`<div class="fl ${w?'w':''}"><label>${lbl}</label>${inner}</div>`;
+
+function newReq(devId){
+  const opts=DB.devices.filter(d=>!d.off).map(d=>`<option value="${d.id}" ${d.id==devId?'selected':''}>${esc(d.inv)} — ${esc(d.model)} (${esc(d.dept)})</option>`).join('');
+  modal('Новая заявка на ремонт',
+   fl('Устройство',`<select class="sel" name="device" required><option value="">Выберите устройство…</option>${opts}</select>`,1)+
+   fl('Что случилось?',`<input class="inp" name="problem" required placeholder="Например: не включается, шумит, не печатает…">`,1)+
+   fl('Приоритет',`<select class="sel" name="priority"><option value="low">Низкий</option><option value="mid" selected>Средний</option><option value="high">Высокий</option></select>`)+
+   fl('Мастер',`<select class="sel" name="master"><option value="auto">Автоматически (наименее загружен)</option><option value="">Не назначать</option>${DB.masters.map(m=>`<option value="${m.id}">${esc(short(m.name))} — ${mload(m.id)} в работе</option>`).join('')}</select>`)+
+   fl('Заявитель',`<input class="inp" name="applicant" placeholder="По умолчанию — ответственный за устройство">`)+
+   fl('Срок выполнения',`<input class="inp" type="date" name="due" value="${ymd(addDays(TODAY,3))}">`),
+   'Создать заявку',f=>{const d=devBy(f.device);if(!d){toast('Выберите устройство',1);return false}
+     let m=f.master;if(m=='auto')m=[...DB.masters].sort((a,b)=>mload(a.id)-mload(b.id))[0].id;m=m?+m:null;
+     const id=Math.max(...DB.reqs.map(r=>r.id))+1,t=nowIso(),ap=f.applicant.trim()||d.owner;
+     const h=[{t,who:ap,text:'Заявка создана'}];if(m)h.unshift({t,who:DB.user.name,text:'Назначен мастер: '+mName(m)});
+     DB.reqs.push({id,device:d.id,problem:f.problem.trim(),diagnosis:'',master:m,priority:f.priority,status:'new',created:t,due:f.due||ymd(addDays(TODAY,3)),applicant:ap,works:[],history:h});
+     save();toast(`Заявка #${id} создана`+(m?` · мастер ${mName(m)}`:''));location.hash='#/request/'+id});
+}
+function addHist(r,text,who){r.history.unshift({t:nowIso(),who:who||DB.user.name,text})}
+function setStatus(r,s,txt){r.status=s;if(s=='done'||s=='off')r.closed=nowIso();else delete r.closed;addHist(r,txt||'Статус → '+ST[s][0],r.master?mName(r.master):DB.user.name);save()}
+
+/* ================= actions ================= */
+const A={
+ newReq:()=>newReq(),
+ burger:()=>document.body.classList.toggle('nav-open'),
+ closeNav:()=>document.body.classList.remove('nav-open'),
+ newReqDev:()=>newReq(+location.hash.split('/')[2]),
+ step:()=>{const r=curReq(),n=NEXT[r.status];if(!r.master&&n[0]!='diag'){}
+   if(n[0]=='diag'&&!r.master){toast('Сначала назначьте мастера',1);return}
+   if(n[0]=='done'&&!r.diagnosis.trim()){toast('Заполните диагноз перед завершением',1);return}
+   setStatus(r,n[0],n[0]=='done'?'Ремонт завершён, устройство выдано':null);toast(`#${r.id}: ${ST[n[0]][0]}`);render()},
+ toParts:()=>{const r=curReq();setStatus(r,'parts');toast('Статус: ждёт запчасть');render()},
+ reopen:()=>{const r=curReq();if(r.status=='off'){devBy(r.device).off=false}setStatus(r,'work','Заявка возвращена в работу');toast('Заявка снова в работе');render()},
+ writeOff:()=>{const r=curReq();if(!confirm('Списать устройство '+devBy(r.device).inv+'? Оно будет помечено как неремонтопригодное.'))return;devBy(r.device).off=true;setStatus(r,'off','Устройство признано неремонтопригодным, списано');toast('Устройство списано');render()},
+ saveDiag:()=>{const r=curReq(),v=$('#diag').value.trim();if(v==r.diagnosis)return toast('Изменений нет');r.diagnosis=v;addHist(r,'Диагноз: '+v,r.master?mName(r.master):DB.user.name);save();toast('Диагноз сохранён');render()},
+ comment:()=>{const r=curReq(),v=$('#cm').value.trim();if(!v)return;addHist(r,'Комментарий: '+v);save();render()},
+ print:()=>window.print(),
+ addWork:()=>{const r=curReq();
+   modal('Добавить работу или запчасть',
+    fl('Выберите из списка',`<select class="sel" name="pick" id="wpick"><option value="">— своя позиция —</option><optgroup label="Услуги">${SERV.map((s,i)=>`<option value="s${i}">${s[0]} — ${s[1]} смн</option>`).join('')}</optgroup><optgroup label="Запчасти со склада">${DB.parts.map(p=>`<option value="p${p.id}" ${p.qty?'':'disabled'}>${esc(p.name)} — ост. ${p.qty} шт</option>`).join('')}</optgroup></select>`,1)+
+    fl('Наименование',`<input class="inp" name="name" id="wname" required>`,1)+fl('Количество',`<input class="inp" type="number" min="1" name="qty" value="1" required>`)+fl('Цена, смн',`<input class="inp" type="number" min="0" name="price" id="wprice" required>`),
+    'Добавить',f=>{const w={name:f.name.trim(),qty:+f.qty,price:+f.price};
+      if(f.pick&&f.pick[0]=='p'){const p=DB.parts.find(x=>x.id==f.pick.slice(1));if(p.qty<w.qty){toast(`На складе только ${p.qty} шт`,1);return false}p.qty-=w.qty;w.part=p.id;addHist(r,`Списано со склада: ${p.name} × ${w.qty}`)}else addHist(r,`Добавлена работа: ${w.name}`);
+      r.works.push(w);save();toast('Добавлено');render()},
+    fm=>{fm.querySelector('#wpick').onchange=e=>{const v=e.target.value;if(!v)return;if(v[0]=='s'){const s=SERV[+v.slice(1)];fm.querySelector('#wname').value=s[0];fm.querySelector('#wprice').value=s[1]}else{const p=DB.parts.find(x=>x.id==v.slice(1));fm.querySelector('#wname').value=p.name;fm.querySelector('#wprice').value=p.price}}})},
+ delWork:e=>{const r=curReq(),i=+e.dataset.i,w=r.works[i];if(w.part){const p=DB.parts.find(x=>x.id==w.part);if(p)p.qty+=w.qty}r.works.splice(i,1);addHist(r,'Удалено: '+w.name);save();render()},
+ csv:()=>{const rows=[['№','Инв. номер','Устройство','Отдел','Неисправность','Диагноз','Мастер','Приоритет','Статус','Создана','Срок','Сумма, смн']];
+   filteredReqs().forEach(r=>{const d=devBy(r.device);rows.push([r.id,d.inv,d.model,d.dept,r.problem,r.diagnosis,mName(r.master),PR[r.priority][0],ST[r.status][0],fdt(r.created),fd(r.due),total(r)])});dlCsv(rows,'zayavki.csv')},
+ csvDev:()=>{const rows=[['Инв. номер','Тип','Модель','Серийный №','Характеристики','Отдел','Ответственный','Состояние','Последнее ТО','Следующее ТО']];
+   filteredDevs().forEach(d=>rows.push([d.inv,TYPES[d.type].n,d.model,d.serial,d.specs,d.dept,d.owner,devState(d)[0],fd(d.lastTO),fd(nextTO(d))]));dlCsv(rows,'oborudovanie.csv')},
+ resetF:()=>{UI.req={tab:'all',dept:'',master:'',prio:'',q:'',page:1};render()},
+ resetD:()=>{UI.dev={type:'',dept:'',state:'',to:'',q:''};render()},
+ newDev:()=>modal('Новое устройство',
+   fl('Тип',`<select class="sel" name="type">${Object.keys(TYPES).map(t=>`<option value="${t}">${TYPES[t].n}</option>`).join('')}</select>`)+fl('Инвентарный номер',`<input class="inp" name="inv" required placeholder="ПК-БУХ-016">`)+
+   fl('Модель',`<input class="inp" name="model" required placeholder="Dell OptiPlex 7090">`)+fl('Серийный номер',`<input class="inp" name="serial">`)+
+   fl('Характеристики',`<input class="inp" name="specs" placeholder="i5 · 16 ГБ · SSD 512">`,1)+fl('Отдел',`<select class="sel" name="dept">${DEPTS.map(d=>`<option>${d}</option>`).join('')}</select>`)+fl('Ответственный',`<input class="inp" name="owner" required>`),
+   'Добавить',f=>{if(DB.devices.some(d=>d.inv.toLowerCase()==f.inv.trim().toLowerCase())){toast('Такой инвентарный номер уже есть',1);return false}
+     const id=Math.max(...DB.devices.map(d=>d.id))+1;DB.devices.push({id,inv:f.inv.trim(),type:f.type,model:f.model.trim(),serial:f.serial.trim()||'—',specs:f.specs.trim()||'—',dept:f.dept,owner:f.owner.trim(),lastTO:ymd(TODAY),bought:ymd(TODAY),off:false});
+     save();toast('Устройство добавлено');location.hash='#/device/'+id}),
+ toDone:()=>{const d=devBy(+location.hash.split('/')[2]);d.lastTO=ymd(TODAY);save();toast(`ТО выполнено. Следующее: ${fd(nextTO(d))}`);render()},
+ devOff:()=>{const d=devBy(+location.hash.split('/')[2]);if(!confirm('Списать '+d.inv+'?'))return;d.off=true;save();toast('Устройство списано');render()},
+ mPrev:()=>{const c=UI.cal;c.m--;if(c.m<0){c.m=11;c.y--}render()},mNext:()=>{const c=UI.cal;c.m++;if(c.m>11){c.m=0;c.y++}render()},
+ mToday:()=>{UI.cal={y:TODAY.getFullYear(),m:TODAY.getMonth(),sel:ymd(TODAY)};render()},
+ newEv:()=>modal('Запланировать работу',
+   fl('Что сделать',`<input class="inp" name="title" required placeholder="ТО: Бухгалтерия, 4 ПК">`,1)+fl('Дата',`<input class="inp" type="date" name="date" value="${UI.cal.sel}" required>`)+fl('Время',`<input class="inp" type="time" name="time" value="10:00" required>`)+
+   fl('Тип',`<select class="sel" name="kind"><option value="to">Плановое ТО</option><option value="cart">Расходники / картриджи</option><option value="crit">Критично (серверы)</option></select>`)+fl('Мастер',`<select class="sel" name="master">${DB.masters.map(m=>`<option value="${m.id}">${esc(short(m.name))}</option>`).join('')}</select>`),
+   'Запланировать',f=>{DB.events.push({id:Math.max(0,...DB.events.map(e=>e.id))+1,date:f.date,time:f.time,title:f.title.trim(),kind:f.kind,master:+f.master,done:false});const d=parse(f.date);UI.cal={y:d.getFullYear(),m:d.getMonth(),sel:f.date};save();toast('Работа добавлена в график');render()}),
+ togEv:e=>{const ev=DB.events.find(x=>x.id==e.dataset.id);ev.done=!ev.done;save();toast(ev.done?'Отмечено как выполнено':'Отметка снята');render()},
+ delEv:e=>{if(!confirm('Удалить работу из графика?'))return;DB.events=DB.events.filter(x=>x.id!=e.dataset.id);save();render()},
+ newPart:()=>modal('Новая позиция на складе',fl('Наименование',`<input class="inp" name="name" required>`,1)+fl('Категория',`<input class="inp" name="cat" value="Комплектующие">`)+fl('Цена, смн',`<input class="inp" type="number" min="0" name="price" required>`)+fl('Количество',`<input class="inp" type="number" min="0" name="qty" value="1">`)+fl('Минимальный остаток',`<input class="inp" type="number" min="0" name="min" value="2">`),
+   'Добавить',f=>{DB.parts.push({id:Math.max(...DB.parts.map(p=>p.id))+1,name:f.name.trim(),cat:f.cat.trim(),price:+f.price,qty:+f.qty,min:+f.min});save();toast('Позиция добавлена');render()}),
+ inPart:e=>{const p=DB.parts.find(x=>x.id==e.dataset.id);modal('Приход: '+esc(p.name),fl('Сколько поступило, шт',`<input class="inp" type="number" min="1" name="n" value="5" required>`,1),'Оприходовать',f=>{p.qty+=+f.n;save();toast(`${p.name}: теперь ${p.qty} шт`);render()})},
+ newMaster:()=>modal('Новый мастер',fl('ФИО',`<input class="inp" name="name" required placeholder="Фамилия Имя">`,1)+fl('Специализация',`<input class="inp" name="spec">`)+fl('Телефон',`<input class="inp" name="phone" placeholder="+992 …">`),
+   'Добавить',f=>{const cols=['#ef4444','#f59e0b','#3b82f6','#10b981','#8b5cf6','#ec4899','#14b8a6'];DB.masters.push({id:Math.max(...DB.masters.map(m=>m.id))+1,name:f.name.trim(),spec:f.spec.trim()||'—',phone:f.phone.trim()||'—',color:cols[DB.masters.length%cols.length]});save();toast('Мастер добавлен');render()}),
+ saveUser:()=>{const v=$('#uname').value.trim();if(!v)return;DB.user.name=v;save();toast('Профиль сохранён');render()},
+ backup:()=>{const b=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='technexus-backup-'+ymd(TODAY)+'.json';a.click()},
+ resetAll:()=>{if(!confirm('Удалить все изменения и вернуть демо-данные?'))return;DB=seed();save();toast('Данные сброшены');location.hash='#/dash';route()},
+};
+const curReq=()=>DB.reqs.find(r=>r.id==+location.hash.split('/')[2]);
+function dlCsv(rows,name){const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();toast('Файл '+name+' скачан')}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-close]');if(c){closeModal();return}
+  const a=e.target.closest('[data-act]');if(a){e.preventDefault();A[a.dataset.act]&&A[a.dataset.act](a);return}
+  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;hideDd();document.body.classList.remove('nav-open');$('#pop').classList.remove('on');return}
+  const t=e.target.closest('[data-tab]');if(t){UI.req.tab=t.dataset.tab;UI.req.page=1;render();return}
+  const p=e.target.closest('[data-page]');if(p){UI.req.page=+p.dataset.page;render();$('#view').scrollTop=0;return}
+  const dt=e.target.closest('[data-dtype]');if(dt){UI.dev.type=UI.dev.type==dt.dataset.dtype?'':dt.dataset.dtype;render();return}
+  const dto=e.target.closest('[data-dto]');if(dto){UI.dev.to=UI.dev.to=='late'?'':'late';render();return}
+  const day=e.target.closest('[data-day]');if(day){UI.cal.sel=day.dataset.day;const d=parse(day.dataset.day);UI.cal.y=d.getFullYear();UI.cal.m=d.getMonth();render();return}
+  if(e.target.closest('#bell')){const p=$('#pop'),n=notifs();p.innerHTML=`<div style="padding:8px 10px 10px;font-weight:700;display:flex">Уведомления <span class="mut" style="margin-left:auto;font-weight:500">${n.length}</span></div>`+(n.map(x=>`<div class="dd it" style="display:flex;position:static;box-shadow:none;border:0;padding:9px 10px" data-go="${x.go}"><div class="ic" style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:${x.c}18;color:${x.c};flex:none">${ic(x.ic)}</div><div><b style="font-weight:600;display:block">${esc(x.t)}</b><small class="mut">${esc(x.s)}</small></div></div>`).join('')||'<div class="empty">Всё спокойно 👌</div>');p.classList.toggle('on');return}
+  if(!e.target.closest('#pop'))$('#pop').classList.remove('on');
+  if(!e.target.closest('#gs'))hideDd();
+  if(e.target.id=='ov')closeModal();
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id=='rq'){UI.req.q=t.value;UI.req.page=1;rerender()}
+  if(t.id=='dq'){UI.dev.q=t.value;rerender()}
+  if(t.id=='pq'){UI.parts.q=t.value;rerender()}
+  if(t.id=='gq')gsearch(t.value)});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.f){UI.req[t.dataset.f]=t.value;UI.req.page=1;render()}
+  if(t.dataset.df){UI.dev[t.dataset.df]=t.value;render()}
+  if(t.id=='plow'){UI.parts.low=t.checked;render()}
+  if(t.dataset.rf){const r=curReq(),k=t.dataset.rf,v=t.value;
+    if(k=='master'){r.master=v?+v:null;addHist(r,v?'Назначен мастер: '+mName(+v):'Мастер снят');toast(v?'Назначен '+mName(+v):'Мастер снят')}
+    if(k=='priority'){r.priority=v;addHist(r,'Приоритет: '+PR[v][0]);toast('Приоритет изменён')}
+    if(k=='due'){r.due=v;addHist(r,'Срок изменён: '+fd(v));toast('Срок изменён')}
+    save();render()}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'||e.key=='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('#gq').focus();$('#gq').select();gsearch($('#gq').value)}
+  if(e.key=='Escape'){closeModal();hideDd();$('#pop').classList.remove('on')}
+  if(e.target.id=='cm'&&e.key=='Enter')A.comment();
+  if(e.target.id=='gq'){const its=[...document.querySelectorAll('#gdd .it')];if(!its.length)return;let i=its.findIndex(x=>x.classList.contains('act'));
+    if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();its[i]?.classList.remove('act');i=e.key=='ArrowDown'?(i+1)%its.length:(i-1+its.length)%its.length;its[i].classList.add('act');its[i].scrollIntoView({block:'nearest'})}
+    if(e.key=='Enter'){e.preventDefault();(its[i]||its[0]).click();e.target.blur()}}});
+$('#gq').addEventListener('focus',e=>{if(e.target.value)gsearch(e.target.value)});
+
+/* ================= global search ================= */
+function gsearch(q){const dd=$('#gdd');q=q.trim();if(!q){hideDd();return}const ql=q.toLowerCase(),num=q.replace('#','');
+  const R=DB.reqs.filter(r=>{const d=devBy(r.device);return String(r.id).includes(num)||[r.problem,d.inv,d.model,r.applicant].join(' ').toLowerCase().includes(ql)}).sort((a,b)=>(isOpen(b)-isOpen(a))||b.id-a.id).slice(0,6);
+  const D=DB.devices.filter(d=>[d.inv,d.model,d.serial,d.owner,d.dept].join(' ').toLowerCase().includes(ql)).slice(0,6);
+  const M=DB.masters.filter(m=>m.name.toLowerCase().includes(ql)).slice(0,3);
+  const P=DB.parts.filter(p=>p.name.toLowerCase().includes(ql)).slice(0,3);
+  let h='';
+  if(D.length)h+='<h5>Оборудование</h5>'+D.map(d=>`<div class="it" data-go="#/device/${d.id}"><div class="ic">${ic(d.type)}</div><div><b>${hl(d.inv,q)} · ${hl(d.model,q)}</b><small>${hl(d.owner,q)} · ${hl(d.dept,q)}</small></div><span class="bd ${devState(d)[1]}" style="margin-left:auto">${devState(d)[0]}</span></div>`).join('');
+  if(R.length)h+='<h5>Заявки</h5>'+R.map(r=>{const d=devBy(r.device);return `<div class="it" data-go="#/request/${r.id}"><div class="ic">${ic('req')}</div><div><b>#${hl(r.id,num)} · ${hl(r.problem,q)}</b><small>${hl(d.inv,q)} · ${fd(r.created)}</small></div><span style="margin-left:auto">${badge(r.status)}</span></div>`}).join('');
+  if(M.length)h+='<h5>Мастера</h5>'+M.map(m=>`<div class="it" data-go="#/requests?master=${m.id}"><div class="ic">${ic('users')}</div><div><b>${hl(m.name,q)}</b><small>${esc(m.spec)} · ${mload(m.id)} в работе</small></div></div>`).join('');
+  if(P.length)h+='<h5>Склад</h5>'+P.map(p=>`<div class="it" data-go="#/parts"><div class="ic">${ic('pkg')}</div><div><b>${hl(p.name,q)}</b><small>Остаток: ${p.qty} шт</small></div></div>`).join('');
+  dd.innerHTML=h||`<div class="empty">По запросу «${esc(q)}» ничего не найдено</div>`;dd.classList.add('on');const f=dd.querySelector('.it');f&&f.classList.add('act')}
+function hideDd(){$('#gdd').classList.remove('on')}
+
+/* ================= init ================= */
+load();
+const mq=matchMedia('(max-width:720px)'),ph=()=>$('#gq').placeholder=mq.matches?'Поиск по системе…':'Поиск: заявка, инв. номер, модель, сотрудник, мастер…';ph();mq.addEventListener('change',ph);
+$('#todayLbl').textContent=TODAY.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
+route();
+</script>
+</body>
+</html>
